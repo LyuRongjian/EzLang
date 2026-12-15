@@ -4,3 +4,7 @@ local.properties
 out/
 *.log
 .kotlin/
+
+sync/
+*.log
+
