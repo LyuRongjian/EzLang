@@ -650,7 +650,6 @@ fold	德	徳
 fold	增	増
 fold	～	~
 fold	〜	~
-fold	—	ー
 fold	吗	么
 fold	呢	哩
 fold	啊	呀
@@ -782,6 +781,11 @@ rewrite	カウンター突き	反撃突刺
 rewrite	柜台	櫃台
 rewrite	铲击	掃撃
 rewrite	吧台	櫃台
+rewrite	—	-
+rewrite	―	-
+rewrite	–	-
+rewrite	－	-
+rewrite	ー	~~
 unit	0	manual	まいごの奇面族	邁古的奇面族	
 unit	0	manual	ギルドの看板娘	公會招牌美女	
 unit	0	manual	村長の息子	村長之子	
@@ -2691,7 +2695,7 @@ unit	0	manual	ドスバギィの皮。	多斯巴吉的皮。
 unit	0	manual	ドスバギィの上質な皮。	多斯巴吉的優質皮革。	
 unit	0	manual	特に上質なドスバギィの皮。	尤其是高品質的多斯巴吉皮。	
 unit	0	manual	ドスバギィから採れる頑丈な	從多斯巴吉采集的堅固	
-unit	0	manual	バギィのボスである象徴。	巴吉的首領ーー象征。	
+unit	0	manual	バギィのボスである象徴。	巴吉的首領——象征。	
 unit	0	manual	より狂暴なバギィを束ねる	馭使更狂暴的巴吉	
 unit	0	manual	フロギィの鱗。その鮮やかな	跳狗龍的鱗片。那鮮明的	
 unit	0	manual	フロギィから剥ぎ取った上質な	從跳狗龍身上剥離的優質	
@@ -2842,7 +2846,7 @@ unit	0	manual	水かきに生える鋭い爪。	水栖動物生長的鋒利爪�
 unit	0	manual	限られた海竜が持つ、非常に	有限的海龍所擁有的、非常	
 unit	0	manual	ごく一部の海竜が持つ、重厚	極少数海龍所擁有的厚重	
 unit	0	manual	海竜から切り取られた尻尾。	從海龍上被剪下的尾巴。	
-unit	0	manual	水の王者、ラギアクルスの角。	水的王者ーー海龍的角。	
+unit	0	manual	水の王者、ラギアクルスの角。	水的王者——海龍的角。	
 unit	0	manual	海竜ラギアクルスの上質な角。	海龍海龍的高品質角。	
 unit	0	manual	海竜からまれに採れる玉石。	從海龍中偶爾能采集到的玉石。	
 unit	0	manual	ごく一部の海竜からのみ採れる	僅能從極少数海龍身上獲取	
@@ -3872,7 +3876,7 @@ unit	0	manual	別名“土砂竜”。暑さから身を守る	別名「土砂�
 unit	0	manual	凍土に生息する、ボルボロスの亜種。	生活在凍土中的、土砂龍的亜種。	
 unit	0	manual	巨大な獣竜種。頑強な顎で岩盤を細か	巨大的獣龍種。強壮的下顎将岩層碾碎	
 unit	0	manual	“鋼鎚竜”の異名を持つウラガンキン	擁有「鋼鎚龍」別名的爆鎚龍	
-unit	0	manual	“尾槌竜”の名に違わぬ、ハンマー	名副其実的「終局龍」ーー鎚子	
+unit	0	manual	“尾槌竜”の名に違わぬ、ハンマー	名副其実的「終局龍」——鎚子	
 unit	0	manual	赤銅色の外殻と、斧のような形状の	赤銅色的外殻，以及斧形般的	
 unit	0	manual	陸の女王の異名を持つ“雌火竜”。	擁有陸之女王稱號的「雌火龍」。	
 unit	0	manual	鮮やかな桃色の甲殻を持つリオレイア	擁有鮮明桃色外殻的雌火龍	
