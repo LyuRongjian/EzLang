@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 纯接口模块：只有 AIDL 与客户端门面，无资源、无组件。
+     模拟器只需 implementation(project(":api")) 或 aar，即可拿到契约与容错封装。 -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" />

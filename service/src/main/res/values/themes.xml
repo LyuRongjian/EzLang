@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 框架主题：不引 appcompat/material，服务 APK 从 13.9MB 降到 1MB 量级。
+         校对界面只用列表 + 弹窗，用不到组件库。 -->
+    <style name="Theme.LangToU" parent="@android:style/Theme.DeviceDefault.Light">
+        <item name="android:windowSoftInputMode">adjustResize</item>
+    </style>
+</resources>

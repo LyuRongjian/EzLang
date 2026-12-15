@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 批量预译要跑几十分钟，必须前台服务；Android 14+ 需要声明类型 -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <!--
+      自定义权限而不是 exported=true 裸开：任何 app 都能声明这个权限来绑定，
+      但不会误暴露给系统里其它组件。换模拟器时只需在新 app 的 manifest 里 uses-permission。
+    -->
+    <permission
+        android:name="com.langtou.permission.TRANSLATE"
+        android:protectionLevel="normal"
+        android:label="LangToU translation access" />
+
+    <application
+        android:allowBackup="false"
+        android:label="LangToU"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.LangToU">
+
+        <service
+            android:name=".LangToUService"
+            android:exported="true"
+            android:foregroundServiceType="dataSync"
+            android:permission="com.langtou.permission.TRANSLATE">
+            <intent-filter>
+                <action android:name="com.langtou.api.ILangToU" />
+            </intent-filter>
+        </service>
+
+        <activity
+            android:name=".ReviewActivity"
+            android:exported="true"
+            android:label="LangToU 校对"
+            android:launchMode="singleTask">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

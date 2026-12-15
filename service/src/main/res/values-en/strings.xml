@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LangToU</string>
+
+    <string name="no_game">No corpus yet. Run a game once through the emulator to collect text, or import a .ltu bundle.</string>
+    <string name="game_label">Game</string>
+    <string name="filter_all">All</string>
+    <string name="filter_pending">Pending</string>
+    <string name="filter_ready">Ready</string>
+    <string name="filter_rejected">Unrenderable</string>
+    <string name="filter_manual">Manual</string>
+
+    <string name="action_run">Translate pending</string>
+    <string name="action_export">Export bundle</string>
+    <string name="action_import">Import bundle</string>
+    <string name="action_stats">Status</string>
+
+    <string name="export_name">langtou-%1$s-%2$s.ltu</string>
+    <string name="toast_run_started">Started, watch the notification</string>
+    <string name="toast_run_no_model">No model available, machine translation disabled</string>
+    <string name="toast_exported">Exported %1$d entries</string>
+    <string name="toast_imported">Imported %1$d, skipped %2$d, conflicts %3$d</string>
+    <string name="toast_import_failed">Import failed: %1$s</string>
+    <string name="toast_saved">Saved as final</string>
+    <string name="toast_cleared">Final revoked</string>
+    <string name="toast_retranslate">Requeued for retranslation</string>
+    <string name="toast_no_service">Not connected to LangToU service</string>
+
+    <string name="dlg_source">Source</string>
+    <string name="dlg_missing">Glyphs missing from atlas: %1$s</string>
+    <string name="dlg_final">Final translation</string>
+    <string name="dlg_hint">Retranslation instruction</string>
+    <string name="dlg_save">Save final</string>
+    <string name="dlg_retry">Retranslate</string>
+    <string name="dlg_undo">Revoke final</string>
+    <string name="dlg_cancel">Close</string>
+
+    <string name="row_status_ready">ready</string>
+    <string name="row_status_folded">folded</string>
+    <string name="row_status_rejected">missing</string>
+    <string name="row_status_pending">pending</string>
+    <string name="row_origin_manual">manual</string>
+</resources>

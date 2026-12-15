@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 默认中文；values-en 提供英文，界面跟随系统语言。 -->
+    <string name="app_name">LangToU</string>
+
+    <string name="no_game">还没有语料。先用模拟器跑一次游戏收集文本，或导入 .ltu 语料包。</string>
+    <string name="game_label">游戏</string>
+    <string name="filter_all">全部</string>
+    <string name="filter_pending">待翻译</string>
+    <string name="filter_ready">已就绪</string>
+    <string name="filter_rejected">画不出</string>
+    <string name="filter_manual">人工定稿</string>
+
+    <string name="action_run">翻译待翻项</string>
+    <string name="action_export">导出语料包</string>
+    <string name="action_import">导入语料包</string>
+    <string name="action_stats">状态</string>
+
+    <string name="export_name">langtou-%1$s-%2$s.ltu</string>
+    <string name="toast_run_started">已开始，进度看通知栏</string>
+    <string name="toast_run_no_model">没有可用模型，无法机翻</string>
+    <string name="toast_exported">已导出 %1$d 条</string>
+    <string name="toast_imported">已导入 %1$d 条，跳过 %2$d，冲突 %3$d</string>
+    <string name="toast_import_failed">导入失败：%1$s</string>
+    <string name="toast_saved">已定稿</string>
+    <string name="toast_cleared">已撤销定稿</string>
+    <string name="toast_retranslate">已回炉重译</string>
+    <string name="toast_no_service">未连接到 LangToU 服务</string>
+
+    <string name="dlg_source">原文</string>
+    <string name="dlg_missing">图集缺字：%1$s</string>
+    <string name="dlg_final">定稿译文</string>
+    <string name="dlg_hint">重译要求（自然语言）</string>
+    <string name="dlg_save">定稿</string>
+    <string name="dlg_retry">按要求重译</string>
+    <string name="dlg_undo">撤销定稿</string>
+    <string name="dlg_cancel">关闭</string>
+
+    <string name="row_status_ready">就绪</string>
+    <string name="row_status_folded">已折叠</string>
+    <string name="row_status_rejected">缺字</string>
+    <string name="row_status_pending">待翻</string>
+    <string name="row_origin_manual">人工</string>
+</resources>
