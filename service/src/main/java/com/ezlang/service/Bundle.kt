@@ -21,6 +21,9 @@ import java.io.OutputStreamWriter
 object BundleIO {
 
     const val FORMAT = "EZLANG-BUNDLE"
+
+    // 改名（LangToU -> EzLang）之前导出的包 header 是旧名，读端一并接受，免得历史备份变成砖；写端只写新名。
+    const val LEGACY_FORMAT = "LANGTOU-BUNDLE"
     const val VERSION = 1
 
     class Report(
@@ -79,10 +82,7 @@ object BundleIO {
         BufferedReader(InputStreamReader(stream, Charsets.UTF_8)).use { r ->
             val first = r.readLine() ?: throw IllegalArgumentException("空文件")
             val f = first.split('\t')
-            // 改名（LangToU -> EzLang）之前导出的包 header 是旧名，读端一并接受，免得历史备份变成砖；写端只写新名。
-    private val LEGACY_FORMAT = "LANGTOU-BUNDLE"
-
-    if (f.isEmpty() || (f[0] != FORMAT && f[0] != LEGACY_FORMAT)) throw IllegalArgumentException("不是 EzLang 语料包")
+            if (f.isEmpty() || (f[0] != FORMAT && f[0] != LEGACY_FORMAT)) throw IllegalArgumentException("不是 EzLang 语料包")
             val ver = f.getOrNull(1)?.toIntOrNull() ?: 0
             if (ver > VERSION) throw IllegalArgumentException("语料包版本 $ver 高于当前支持的 $VERSION")
 

@@ -95,13 +95,32 @@ foreach ($kv in ReadPairs $Fold) {
     if ($kv[0] -eq $kv[1]) { $identity++; continue }
     $foldMap[$kv[0]] = $kv[1]
 }
-$foldPatchCount = 0
+$foldPatchCount = 0; $foldDeleted = 0
 foreach ($kv in ReadPairs $FoldPatch) {
     if ($kv[0].Length -ne 1) { continue }
+    # 底表（llmwork\fold_merged.txt）不在版本控制里、是历史合并件，光靠覆盖清不干净，
+    # 所以补丁支持 `<delete>` 撤销一条旧规则。真事故：底表有 `么→麼`，补丁又加 `吗→么`，
+    # 于是 `吗→么→麼` 成链；模拟器 finalise() 折两轮，用户定的「吗→么」在真机上变成「麼」。
+    if ($kv[1] -eq '<delete>') {
+        if ($foldMap.Contains($kv[0])) { $foldMap.Remove($kv[0]); $foldDeleted++ }
+        continue
+    }
     if ($kv[1] -eq '') { $empty++; continue }
     if ($kv[1].Length -ne 1) { $multi++; continue }
     if (-not $foldMap.Contains($kv[0])) { $foldPatchCount++ }
     $foldMap[$kv[0]] = $kv[1]
+}
+
+# 折叠必须是单跳直达图集字形：目标是另一个键的话，一次扫描画不出来，两次扫描又会把
+# 已定稿的字继续改走（端上 Policy.foldOne 与模拟器 foldToAtlas 都是单次扫描）。
+$fk = @{}
+foreach ($k in $foldMap.Keys) { $fk[$k] = 1 }
+$chained = @($foldMap.GetEnumerator() | Where-Object {
+        ($_.Value.ToCharArray() | Where-Object { $fk.Contains([string]$_) }).Count -gt 0
+    })
+if ($chained.Count) {
+    ($chained | Select-Object -First 8 | ForEach-Object { "   链: $($_.Key) -> $($_.Value) （$($_.Value) 本身又是折叠键）" })
+    throw "折叠表存在 $((($chained.Count))) 条链，拒绝生包。用 <delete> 或覆盖掉上游那条。"
 }
 
 # ---------- 单句补丁层 ----------
