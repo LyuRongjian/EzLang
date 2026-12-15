@@ -152,7 +152,7 @@ object BundleIO {
         return rep
     }
 
-    private fun esc(s: String) = s.replace("\\", "\\\\").replace("\t", "\\t").replace("\n", "\\n").replace("\r", "")
+    private fun esc(s: String) = s.replace("\\", "\\\\").replace("\t", "\\t").replace("\n", "\\n").replace("\r", "\\r")
 
     private fun unesc(s: String): String {
         if (!s.contains('\\')) return s
@@ -163,6 +163,7 @@ object BundleIO {
             if (c == '\\' && i + 1 < s.length) {
                 when (val n = s[i + 1]) {
                     't' -> sb.append('\t')
+                    'r' -> sb.append('\r')
                     'n' -> sb.append('\n')
                     '\\' -> sb.append('\\')
                     else -> sb.append(n)
