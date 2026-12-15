@@ -62,6 +62,10 @@ class ReviewActivity : Activity() {
     /** 同上：adb 传进来的自然语言指令。真机验证不必依赖软键盘。 */
     private var pendingCommand: String? = null
     private var pendingExportPath: String? = null
+
+    /** adb 指定的当前游戏（platform/gameId 或裸 gameId）。多游戏共存时必须能指定，
+     *  否则 adb 流程只能操作 Spinner 停在第一个游戏上。 */
+    private var pendingGameKey: String? = null
     private var commandInput: EditText? = null
     private var selectedSource: String? = null
 
@@ -140,6 +144,10 @@ class ReviewActivity : Activity() {
         if (!exportTo.isNullOrBlank() && debugEntry()) {
             pendingExportPath = exportTo
         }
+        val pick = intent?.getStringExtra(EXTRA_GAME)
+        if (!pick.isNullOrBlank() && debugEntry()) {
+            pendingGameKey = pick
+        }
         reloadGames()
     }
 
@@ -184,6 +192,10 @@ class ReviewActivity : Activity() {
         intent.getStringExtra(EXTRA_RUN_COMMAND)?.takeIf { it.isNotBlank() }?.let { cmd ->
             commandInput?.setText(cmd)
             if (svc != null) submitCommand() else pendingCommand = cmd
+        }
+        intent.getStringExtra(EXTRA_GAME)?.takeIf { it.isNotBlank() }?.let { key ->
+            pendingGameKey = key
+            selectGame(key)
         }
         intent.getStringExtra(EXTRA_EXPORT_PATH)?.takeIf { it.isNotBlank() }?.let { p ->
             if (svc != null) exportToPath(p) else pendingExportPath = p
@@ -345,9 +357,28 @@ class ReviewActivity : Activity() {
             this, android.R.layout.simple_spinner_dropdown_item,
             games.map { "${it.title} · ${it.ready}/${it.total}" },
         )
+        pendingGameKey?.let { selectGame(it) }
         emptyView.visibility = if (games.isEmpty()) View.VISIBLE else View.GONE
         listView.visibility = if (games.isEmpty()) View.GONE else View.VISIBLE
         reloadRows()
+    }
+
+    /**
+     * 按 adb 给的 key 选中游戏。找不到就明确失败，绝不退回到"随便第一个"——
+     * 导出/重判/导入都作用于当前选中项，静默选错游戏等于把一个游戏的定稿灌进另一个。
+     */
+    private fun selectGame(key: String) {
+        val k = key.trim()
+        val idx = games.indexOfFirst { it.gameId == k || "${it.platform}/${it.gameId}" == k }
+        if (idx < 0) {
+            toastMsg("EzLang 里没有游戏 $k（现有：" + games.joinToString { it.gameId } + "）")
+            return
+        }
+        if (gameSpinner.selectedItemPosition != idx) {
+            gameSpinner.setSelection(idx)
+            reloadRows()
+        }
+        pendingGameKey = null
     }
 
     private fun currentGame(): Corpus.Game? = games.getOrNull(gameSpinner.selectedItemPosition)
@@ -580,6 +611,9 @@ class ReviewActivity : Activity() {
 
         /** 导出到指定路径（应用可读目录），供 adb 拉回 PC 对账。 */
         const val EXTRA_EXPORT_PATH = "com.ezlang.extra.EXPORT_PATH"
+
+        /** 把指定游戏设为当前项，供 adb 驱动的导出/导入/重判使用。 */
+        const val EXTRA_GAME = "com.ezlang.extra.GAME"
 
         // 列表行内 TextView 的固定 id，避免每次 getView 都新建视图。
         private const val TAG_SRC = 0x4c540001
