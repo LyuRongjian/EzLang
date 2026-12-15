@@ -31,7 +31,14 @@ if (-not $Target) {
 }
 $dstRoot = Join-Path $Target 'ezlang-api\src\main'
 
-function HashOf([string]$p) { (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.Substring(0, 16) }
+# 按行尾归一化后再比哈希：两个仓库的 core.autocrlf 设置不同（EzLang 侧 checkout 成 CRLF，
+# AndWellU 侧是 LF），逐字节比会把"同一份契约"报成 7 处漂移。误报的自检比没有自检更坏——
+# 它教人无视这条检查结果。
+function HashOf([string]$p) {
+    $b = [IO.File]::ReadAllBytes($p)
+    $t = [Text.Encoding]::UTF8.GetString($b).Replace("`r`n", "`n")
+    (Get-FileHash -InputStream ([IO.MemoryStream]::new([Text.Encoding]::UTF8.GetBytes($t))) -Algorithm SHA256).Hash.Substring(0, 16)
+}
 
 $files = @(Get-ChildItem -LiteralPath $srcRoot -Recurse -File | ForEach-Object { $_.FullName.Substring($srcRoot.Length + 1) })
 if ($files.Count -lt 4) { throw "api/src/main 只有 $($files.Count) 个文件，疑似不完整" }
