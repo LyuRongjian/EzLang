@@ -2,14 +2,31 @@
 #
 # AndWellU 的 manual.txt 读自应用外部目录，不是 APK 资产，所以字形纠偏可以直接热更；
 # fold_jp.txt 在资产里，必须重装才生效——这就是先改 manual 的原因。
+# 注意：本脚本从"PC 源表 + 补丁"重算定稿，绕过了端上闸门，与 make_hot_files.ps1
+#（唯一事实源 = .ltu，已含折叠与词规则）不等价。日常热更请用 make_hot_files.ps1，
+# 这里只留作源表侧的对照工具。路径一律从脚本位置推导，换机器不重写。
 param(
-    [string]$Manual = 'C:\Users\lvron\Projects\AndWellU\tools\llm\manual_mh3g.tsv',
-    [string]$FoldBase = 'C:\Users\lvron\llmwork\fold_merged.txt',
-    [string]$FoldPatch = 'C:\Users\lvron\Projects\EzLang\bundles\patches\fold_patch.txt',
-    [string]$UnitsPatch = 'C:\Users\lvron\Projects\EzLang\bundles\patches\units_patch.tsv',
-    [string]$Out = 'C:\Users\lvron\Projects\EzLang\out\manual_hotfix.txt'
+    [string]$Manual,
+    [string]$FoldBase,
+    [string]$FoldPatch,
+    [string]$UnitsPatch,
+    [string]$Out
 )
 $ErrorActionPreference = 'Stop'
+$repo = Split-Path $PSScriptRoot -Parent
+$aw = @($env:ANDWELLU_HOME, (Join-Path (Split-Path $repo -Parent) 'AndWellU'),
+        "C:\Users\$env:USERNAME\Projects\AndWellU", "C:\Users\$env:USERNAME\Desktop\AndWellU") |
+      Where-Object { $_ -and (Test-Path -LiteralPath (Join-Path $_ 'tools\llm')) } | Select-Object -First 1
+if (-not $aw) { throw "找不到 AndWellU 仓库，请显式传 -Manual/-FoldBase" }
+if (-not $Manual)   { $Manual   = Join-Path $aw 'tools\llm\manual_mh3g.tsv' }
+if (-not $FoldBase) { $FoldBase  = "C:\Users\$env:USERNAME\llmwork\fold_merged.txt" }
+if (-not $FoldPatch)  { $FoldPatch  = Join-Path $repo 'bundles\patches\fold_patch.txt' }
+if (-not $UnitsPatch) { $UnitsPatch = Join-Path $repo 'bundles\patches\units_patch.tsv' }
+if (-not $Out) {
+    $o = Join-Path $repo 'out'
+    New-Item -ItemType Directory -Force -Path $o | Out-Null
+    $Out = Join-Path $o 'manual_hotfix.txt'
+}
 
 function Pairs([string]$path) {
     $o = @()

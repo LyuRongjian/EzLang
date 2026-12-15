@@ -6,18 +6,42 @@
 #   - PC 侧闸门用 .NET CP932，它比 Java SHIFT_JIS（端上用）宽，所以这里的 status 只是参考；
 #     真实判定以 service 的 GateRegressionTest 为准（两端不一致会让测试失败）。
 param(
-    [string]$Manual = 'C:\Users\lvron\Projects\AndWellU\tools\llm\manual_mh3g.tsv',
-    [string]$Fold = 'C:\Users\lvron\llmwork\fold_merged.txt',
-    [string]$Rewrite = 'C:\Users\lvron\Projects\AndWellU\tools\llm\rewrite_sample.txt',
-    [string]$FoldPatch = 'C:\Users\lvron\Projects\EzLang\bundles\patches\fold_patch.txt',
-    [string]$UnitsPatch = 'C:\Users\lvron\Projects\EzLang\bundles\patches\units_patch.tsv',
-    [string]$Out = 'C:\Users\lvron\Projects\EzLang\bundles\wiiu-0005000010104d00.ltu',
+    [string]$Manual,
+    [string]$Fold,
+    [string]$Rewrite,
+    [string]$FoldPatch,
+    [string]$UnitsPatch,
+    [string]$Out,
     [string]$Platform = 'wiiu',
     [string]$Game = '0005000010104d00',
     [string]$Title = '怪物猎人3G'
 )
 
 $ErrorActionPreference = 'Stop'
+# 路径全部从脚本位置推导：写死绝对路径的话，换台机器（580 在 Projects\，790 在 Desktop\）就全废。
+$repo = Split-Path $PSScriptRoot -Parent
+function Find-Sibling([string]$name, [string]$probe) {
+    $cands = @()
+    if ($env:ANDWELLU_HOME -and $name -eq 'AndWellU') { $cands += $env:ANDWELLU_HOME }
+    $cands += (Join-Path (Split-Path $repo -Parent) $name)
+    $cands += "C:\Users\$env:USERNAME\Projects\$name"
+    $cands += "C:\Users\$env:USERNAME\Desktop\$name"
+    foreach ($c in $cands) { if ($c -and (Test-Path -LiteralPath (Join-Path $c $probe))) { return $c } }
+    throw "找不到 $name（找过：$($cands -join ' / ')）。可用 -Manual/-Rewrite 显式指定。"
+}
+$aw = Find-Sibling 'AndWellU' 'tools\llm'
+if (-not $Manual)  { $Manual  = Join-Path $aw 'tools\llm\manual_mh3g.tsv' }
+if (-not $Rewrite) { $Rewrite = Join-Path $aw 'tools\llm\rewrite_sample.txt' }
+if (-not $Fold) {
+    foreach ($c in @($env:LLMWORK, "C:\Users\$env:USERNAME\llmwork", (Join-Path $repo '..\llmwork'))) {
+        if ($c -and (Test-Path -LiteralPath (Join-Path $c 'fold_merged.txt'))) { $Fold = Join-Path $c 'fold_merged.txt'; break }
+    }
+    if (-not $Fold) { throw "找不到 fold_merged.txt，用 -Fold 指定" }
+}
+if (-not $FoldPatch)  { $FoldPatch  = Join-Path $repo 'bundles\patches\fold_patch.txt' }
+if (-not $UnitsPatch) { $UnitsPatch = Join-Path $repo 'bundles\patches\units_patch.tsv' }
+if (-not $Out)        { $Out        = Join-Path $repo "bundles\$Platform-$Game.ltu" }
+"repo=$repo AndWellU=$aw"
 $enc932 = [Text.Encoding]::GetEncoding(932)
 
 function Esc([string]$s) { $s.Replace('\', '\\').Replace("`t", '\t').Replace("`n", '\n').Replace("`r", '') }
