@@ -32,10 +32,10 @@ class GateRegressionTest {
     @Test
     fun `MH3G 定稿包在端上闸门下的通过率与 PC 一致`() {
         val file = listOf(
-            File("bundles/wiiu-BHBP01.ltu"),
-            File(rootDirOf(), "bundles/wiiu-BHBP01.ltu"),
+            File("bundles/wiiu-0005000010104d00.ltu"),
+            File(rootDirOf(), "bundles/wiiu-0005000010104d00.ltu"),
         ).firstOrNull { it.isFile }
-        assumeTrue("缺少 bundles/wiiu-BHBP01.ltu，跳过真实语料回归", file != null)
+        assumeTrue("缺少 bundles/wiiu-0005000010104d00.ltu，跳过真实语料回归", file != null)
 
         val fold = LinkedHashMap<Char, String>()
         val rewrite = ArrayList<Pair<String, String>>()
@@ -107,8 +107,8 @@ class GateRegressionTest {
     }
 
     private fun bundleFile(): File? = listOf(
-        File("bundles/wiiu-BHBP01.ltu"),
-        File(rootDirOf(), "bundles/wiiu-BHBP01.ltu"),
+        File("bundles/wiiu-0005000010104d00.ltu"),
+        File(rootDirOf(), "bundles/wiiu-0005000010104d00.ltu"),
     ).firstOrNull { it.isFile }
 
     private fun unescape(s: String): String {

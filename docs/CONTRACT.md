@@ -68,6 +68,11 @@ unit	0	manual	プラチナニードル	白金針	<缺字列表>
 字段：`unit` 依次是 `status origin source final missing`。
 `status`：0 READY / 1 FOLDED / 2 REJECTED / 3 PENDING，只有 0、1 可注入。
 
+**gameId 必须等于模拟器取词时传的那个值**，不能靠人手敲外部惯用码。
+AndWellU 一律用 titleId（`0005000010104d00` = MH3G HD 日版，取自 `title_list_cache.xml`），
+所以包名也是 `wiiu-0005000010104d00.ltu`。写成 Cemu 社区惯用的 8 位区域码（如 `BHBP01`）
+看着顺眼，但那是另一套标识，模拟器永远不会拿它来查表，结果就是一份静默查不到的孤儿语料。
+
 **导入语义**：`origin=manual` 的条目视为人工定稿，默认不被模型结果覆盖；
 包里没有的条目不动；命名空间取自包内 `meta`，不接受外部指定（防止把 A 游戏的包写进 B）。
 
