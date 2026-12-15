@@ -657,105 +657,86 @@ fold	噢	哦
 fold	喔	哦
 fold	發	発
 fold	竜	龍
-rewrite	虚拟	假
-rewrite	仿真	擬似
-rewrite	獠牙	尖牙
+rewrite	虚擬	假
+rewrite	仮真	擬似
+rewrite	猛牙	尖牙
 rewrite	烤肉	焼肉
-rewrite	麻痹	麻痺
-rewrite	投掷	投擲
 rewrite	氧气	酸素
-rewrite	碳酸	炭酸
 rewrite	格挡	防御
-rewrite	签名	署名
-rewrite	兑换	交換
+rewrite	簽名	署名
+rewrite	兌換	交換
 rewrite	哪怕	縱使
-rewrite	捕捞	捕獲
+rewrite	捕撈	捕獲
 rewrite	垃圾	廢棄物
-rewrite	耳朵	耳
-rewrite	腹囊	腹袋
-rewrite	大颗	大粒
-rewrite	下颌	下顎
-rewrite	诡异	怪奇
-rewrite	基础	初歩
-rewrite	蕴含	包含
-rewrite	贯穿	貫通
-rewrite	贯通	貫通
-rewrite	运势	運氣
-rewrite	强劲	強力
+rewrite	耳花	耳
+rewrite	大顆	大粒
+rewrite	下頷	下顎
+rewrite	詭異	怪奇
+rewrite	基礎	初歩
+rewrite	蘊含	包含
+rewrite	貫穿	貫通
+rewrite	運勢	運氣
+rewrite	強勁	強力
 rewrite	丢弃	抛棄
-rewrite	鲜艳	鮮明
-rewrite	摧毁	破砕
-rewrite	翻滚	転倒
+rewrite	鮮艷	鮮明
+rewrite	摧毀	破砕
+rewrite	翻転	転倒
 rewrite	瘫痪	麻痺
 rewrite	克隆	複製
-rewrite	骷髅	骸骨
-rewrite	食物链	食連鎖
-rewrite	统筹	統括
-rewrite	品尝	品鑑
-rewrite	鉴定	鑑定
-rewrite	懊恼	煩悶
-rewrite	驾驭	馭使
-rewrite	奔跑	奔馳
+rewrite	骨髅	骸骨
+rewrite	食物鏈	食連鎖
+rewrite	統籌	統括
+rewrite	品嘗	品鑑
+rewrite	懊惱	煩悶
+rewrite	駕馭	馭使
+rewrite	奔走	奔馳
 rewrite	划水	撥水
-rewrite	广阔	廣闊
-rewrite	陈酿	陳醸
-rewrite	账	帳
-rewrite	类型	類型
+rewrite	广廣	廣闊
 rewrite	数据	数拠
 rewrite	存档	保存数据
-rewrite	任务	委托
-rewrite	按键	操縦鍵
-rewrite	萨西米丹戈	刺身丸子
-rewrite	铜锣峡	銅鑼
-rewrite	山野菜爷爷	山菜老翁
-rewrite	哈纳斯兹螨	花蛛虫
-rewrite	水獭	水獣
-rewrite	鲨鱼	鮫
-rewrite	存储设备	記憶装置
-rewrite	记忆棒	記憶棒
-rewrite	菜单	菜單
-rewrite	操作键	操縦鍵
-rewrite	面板	面板
-rewrite	画面	画面
-rewrite	列表	列表
-rewrite	消息	消息
-rewrite	角色	角色
-rewrite	怪物	怪物
-rewrite	技能	技能
-rewrite	道具	道具
+rewrite	任務	委托
+rewrite	按鍵	操縦鍵
+rewrite	薩西米丹戈	刺身丸子
+rewrite	銅鑼峡	銅鑼
+rewrite	山野菜爺爺	山菜老翁
+rewrite	哈納斯茲螨	花蛛虫
+rewrite	水獺	水獣
+rewrite	鯊魚	鮫
+rewrite	存儲設備	記憶装置
+rewrite	記忆棒	記憶棒
+rewrite	菜単	菜單
+rewrite	操作鍵	操縦鍵
 rewrite	相机	鏡頭
-rewrite	卡片	券片
-rewrite	能够	可以
-rewrite	足够	充足
-rewrite	王者之鬃	王者之冠
+rewrite	可片	券片
+rewrite	能足	可以
+rewrite	足足	充足
+rewrite	王者之鬣	王者之冠
 rewrite	糟糕	不妙
-rewrite	噩梦	悪夢
+rewrite	噩夢	悪夢
 rewrite	相扑	相撲
 rewrite	骶骨	尾骨
 rewrite	烹饪	料理
 rewrite	内衬	裏地
 rewrite	活泼	活発
-rewrite	溅开	飛散
+rewrite	濺開	飛散
 rewrite	溜め	蓄力
 rewrite	腹減り	空腹
 rewrite	なぞ	神秘
 rewrite	おまんコ	甜丸
-rewrite	んぼ	黑帽
+rewrite	んぼ	黒帽
 rewrite	させ子	替身
 rewrite	ツチハチノコ	落穴虫
-rewrite	卡普空	可普空
 rewrite	撬棍	鉄杆
 rewrite	憨厚	忠厚
-rewrite	装饰品的安装与拆卸由加工商负责	装飾品由加工商拆装
+rewrite	装飾品的安装与拆卸由加工商負責	装飾品由加工商拆装
 rewrite	回旋镖	回旋棒
-rewrite	炸鲹鱼	炸跳魚
+rewrite	炸鲹魚	炸跳魚
 rewrite	镶嵌	嵌入
 rewrite	甩掉	抖落
 rewrite	烤	焼
 rewrite	烘烤	焼成
 rewrite	青鳉	青魚
-rewrite	腹减り	空腹
-rewrite	顾虑	顧慮
+rewrite	腹減り	空腹
 rewrite	绒毛	茸毛
 rewrite	ゴッドカブト	甲神虫
 rewrite	酸素ゲージ	酸素計
@@ -766,7 +747,7 @@ rewrite	镶	嵌
 rewrite	甩	抖
 rewrite	构	構造
 rewrite	突き	突刺
-rewrite	扭曲	彎曲
+rewrite	捻曲	彎曲
 rewrite	氧玉	酸素玉
 rewrite	氧气球	酸素球
 rewrite	氧气表	酸素計
@@ -779,7 +760,7 @@ rewrite	冲撞攻撃	反撃突刺
 rewrite	フィニッシュ突き	終結突刺
 rewrite	カウンター突き	反撃突刺
 rewrite	柜台	櫃台
-rewrite	铲击	掃撃
+rewrite	铲撃	掃撃
 rewrite	吧台	櫃台
 rewrite	—	-
 rewrite	―	-
@@ -2695,7 +2676,7 @@ unit	0	manual	ドスバギィの皮。	多斯巴吉的皮。
 unit	0	manual	ドスバギィの上質な皮。	多斯巴吉的優質皮革。	
 unit	0	manual	特に上質なドスバギィの皮。	尤其是高品質的多斯巴吉皮。	
 unit	0	manual	ドスバギィから採れる頑丈な	從多斯巴吉采集的堅固	
-unit	0	manual	バギィのボスである象徴。	巴吉的首領——象征。	
+unit	0	manual	バギィのボスである象徴。	巴吉的首領--象征。	
 unit	0	manual	より狂暴なバギィを束ねる	馭使更狂暴的巴吉	
 unit	0	manual	フロギィの鱗。その鮮やかな	跳狗龍的鱗片。那鮮明的	
 unit	0	manual	フロギィから剥ぎ取った上質な	從跳狗龍身上剥離的優質	
@@ -2846,7 +2827,7 @@ unit	0	manual	水かきに生える鋭い爪。	水栖動物生長的鋒利爪�
 unit	0	manual	限られた海竜が持つ、非常に	有限的海龍所擁有的、非常	
 unit	0	manual	ごく一部の海竜が持つ、重厚	極少数海龍所擁有的厚重	
 unit	0	manual	海竜から切り取られた尻尾。	從海龍上被剪下的尾巴。	
-unit	0	manual	水の王者、ラギアクルスの角。	水的王者——海龍的角。	
+unit	0	manual	水の王者、ラギアクルスの角。	水的王者--海龍的角。	
 unit	0	manual	海竜ラギアクルスの上質な角。	海龍海龍的高品質角。	
 unit	0	manual	海竜からまれに採れる玉石。	從海龍中偶爾能采集到的玉石。	
 unit	0	manual	ごく一部の海竜からのみ採れる	僅能從極少数海龍身上獲取	
@@ -3783,7 +3764,7 @@ unit	0	manual	採集クエスト	采集委托
 unit	0	manual	捕獲クエスト	捕獲委托	
 unit	0	manual	討伐クエスト	討伐委托	
 unit	0	manual	狩猟クエスト	狩猟委托	
-unit	0	manual	特殊クエスト	特殊任務	
+unit	0	manual	特殊クエスト	特殊委托	
 unit	0	manual	主なモンスター	主要怪物	
 unit	0	manual	受注・参加条件	下単・参与条件	
 unit	0	manual	クエストLv	委托Lv	
@@ -3876,7 +3857,7 @@ unit	0	manual	別名“土砂竜”。暑さから身を守る	別名「土砂�
 unit	0	manual	凍土に生息する、ボルボロスの亜種。	生活在凍土中的、土砂龍的亜種。	
 unit	0	manual	巨大な獣竜種。頑強な顎で岩盤を細か	巨大的獣龍種。強壮的下顎将岩層碾碎	
 unit	0	manual	“鋼鎚竜”の異名を持つウラガンキン	擁有「鋼鎚龍」別名的爆鎚龍	
-unit	0	manual	“尾槌竜”の名に違わぬ、ハンマー	名副其実的「終局龍」——鎚子	
+unit	0	manual	“尾槌竜”の名に違わぬ、ハンマー	名副其実的「終局龍」--鎚子	
 unit	0	manual	赤銅色の外殻と、斧のような形状の	赤銅色的外殻，以及斧形般的	
 unit	0	manual	陸の女王の異名を持つ“雌火竜”。	擁有陸之女王稱號的「雌火龍」。	
 unit	0	manual	鮮やかな桃色の甲殻を持つリオレイア	擁有鮮明桃色外殻的雌火龍	

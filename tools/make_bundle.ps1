@@ -93,8 +93,44 @@ foreach ($k in $foldMap.Keys) { $lines.Add((Row @('fold', $k, [string]$foldMap[$
 $glossCount = 0
 # 术语表当前只存在于设备侧，没有独立文件，先留空；导入后由界面或模拟器补。
 
-$rewriteCount = 0
-foreach ($kv in ReadPairs $Rewrite) { $lines.Add((Row @('rewrite', $kv[0], $kv[1]))); $rewriteCount++ }
+# 折叠后取字符级映射，供词规则与定稿共用（与端上 Policy.foldOne 同语义）。
+function FoldStr([string]$s) {
+    if (-not $s) { return $s }
+    -join ($s.ToCharArray() | ForEach-Object { if ($foldMap.Contains([string]$_)) { $foldMap[[string]$_] } else { $_ } })
+}
+
+# 词规则必须先过折叠再入库：端上 Policy 装载时会折叠键，而模拟器的 finalise()
+# 是直接 contains/replace、不折键。键写成折叠前的形式，游戏里就永远命中不了——
+# 当初 60 条（含 能够→可以、SD卡→記憶装置）就是这么静默失效的。
+$rewriteCount = 0; $rewriteNorm = 0; $rewriteSelf = 0; $rewriteIdent = 0
+$rw = New-Object System.Collections.Generic.List[object]
+foreach ($kv in ReadPairs $Rewrite) {
+    $k = FoldStr $kv[0]; $v = FoldStr $kv[1]
+    if ($k -ne $kv[0] -or $v -ne $kv[1]) { $rewriteNorm++ }
+    if (-not $k -or -not $v) { continue }
+    if ($k -eq $v) { $rewriteIdent++; continue }
+    if ($v.Contains($k)) { $rewriteSelf++; continue }   # 键是目标的子串会自指增长，整条作废
+    $rw.Add([pscustomobject]@{ Key = $k; Val = $v; Len = $k.Length })
+    $lines.Add((Row @('rewrite', $k, $v))); $rewriteCount++
+}
+# 长词优先，否则短词会把刚写入的定译再切一遍（同 Policy 的装载排序）。
+$rwSorted = @($rw | Sort-Object -Property @{ Expression = { $_.Len }; Descending = $true })
+
+# 一次性左到右、命中即消费、不扫描替换进来的内容（同 Policy.applyWords）。
+function ApplyWords([string]$t) {
+    if (-not $t -or $rwSorted.Count -eq 0) { return $t }
+    $sb = New-Object System.Text.StringBuilder
+    $i = 0
+    while ($i -lt $t.Length) {
+        $hit = $null
+        foreach ($r in $rwSorted) {
+            if ($r.Len -le ($t.Length - $i) -and $t.Substring($i, $r.Len) -eq $r.Key) { $hit = $r; break }
+        }
+        if ($hit) { [void]$sb.Append($hit.Val); $i += $hit.Len }
+        else { [void]$sb.Append($t[$i]); $i++ }
+    }
+    return $sb.ToString()
+}
 
 $total = 0; $kanaBad = 0; $patched = 0
 foreach ($l in Get-Content $Manual -Encoding UTF8) {
@@ -106,10 +142,10 @@ foreach ($l in Get-Content $Manual -Encoding UTF8) {
     $total++
     if ($unitPatch.ContainsKey($src)) { $dst = $unitPatch[$src]; $patched++ }
     if ((Kana $dst) -gt 0) { $kanaBad++ }
-    # 折叠是字符级规则，两端一致，可以在 PC 上做；
+    # 折叠与整词替换都是字符级/词级规则，两端一致，可以在 PC 上做；
     # 但 status/missing 一律留空交给端上闸门——.NET CP932 比 Java SHIFT_JIS 宽（～ 与 — 就判反），
     # 自己算一份只会制造"PC 说没问题、手机画不出来"的第二个真相。当初 79 条「黑」就是这么漏的。
-    $folded = -join ($dst.ToCharArray() | ForEach-Object { if ($foldMap.Contains([string]$_)) { $foldMap[[string]$_] } else { $_ } })
+    $folded = ApplyWords (FoldStr $dst)
     $lines.Add((Row @('unit', '0', 'manual', $src, $folded, '')))
 }
 
@@ -117,5 +153,6 @@ New-Item -ItemType Directory -Force -Path (Split-Path $Out) | Out-Null
 [IO.File]::WriteAllLines($Out, $lines, (New-Object System.Text.UTF8Encoding($false)))
 
 "fold=$($foldMap.Count) (dropped_identity=$identity dropped_empty=$empty dropped_multichar=$multi patch_new=$foldPatchCount) rewrite=$rewriteCount glossary=$glossCount"
+"rewrite_norm=$rewriteNorm (键/目标需折叠才被修正) rewrite_selfdropped=$rewriteSelf rewrite_identity=$rewriteIdent"
 "units=$total kana_in_final=$kanaBad patched=$patched"
 "out=$Out size=" + (Get-Item $Out).Length
