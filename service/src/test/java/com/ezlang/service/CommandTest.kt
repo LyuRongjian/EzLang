@@ -1,4 +1,4 @@
-package com.langtou.service
+package com.ezlang.service
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -10,7 +10,7 @@ import org.junit.Test
  * 自然语言指令的解析与闸门反馈。
  *
  * 这里只测纯函数部分（解析、字形收敛、缺字提示）——写库那半边必须连真机才算数，
- * 由 adb 驱动 `com.langtou.extra.RUN_COMMAND` 验证。
+ * 由 adb 驱动 `com.ezlang.extra.RUN_COMMAND` 验证。
  */
 class CommandTest {
 

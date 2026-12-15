@@ -1,4 +1,4 @@
-package com.langtou.service
+package com.ezlang.service
 
 import android.app.Activity
 import android.app.AlertDialog
@@ -24,9 +24,9 @@ import android.widget.ScrollView
 import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
-import com.langtou.api.ILangToU
-import com.langtou.api.ITranslateCallback
-import com.langtou.api.TranslationResult
+import com.ezlang.api.IEzLang
+import com.ezlang.api.ITranslateCallback
+import com.ezlang.api.TranslationResult
 import java.io.BufferedInputStream
 import java.io.File
 import kotlin.concurrent.thread
@@ -42,7 +42,7 @@ import kotlin.concurrent.thread
  */
 class ReviewActivity : Activity() {
 
-    private var svc: ILangToU? = null
+    private var svc: IEzLang? = null
     private lateinit var corpus: Corpus
 
     private lateinit var gameSpinner: Spinner
@@ -67,7 +67,7 @@ class ReviewActivity : Activity() {
 
     private val conn = object : ServiceConnection {
         override fun onServiceConnected(name: ComponentName?, service: android.os.IBinder?) {
-            svc = ILangToU.Stub.asInterface(service)
+            svc = IEzLang.Stub.asInterface(service)
             runButton.isEnabled = true
             cmdButton?.isEnabled = true
             pendingImportPath?.let {
@@ -124,7 +124,7 @@ class ReviewActivity : Activity() {
         super.onCreate(savedInstanceState)
         corpus = Corpus(applicationContext)
         setContentView(buildUi())
-        bindService(Intent(this, LangToUService::class.java), conn, Context.BIND_AUTO_CREATE)
+        bindService(Intent(this, EzLangService::class.java), conn, Context.BIND_AUTO_CREATE)
 
         // 调试期入口：真机验证要能被 adb 驱动，否则每次都得手点界面。
         // 只在 debuggable 构建里生效，正式版不会留这个后门。
@@ -441,7 +441,7 @@ class ReviewActivity : Activity() {
         val sessionId = runCatching { s.beginSession(nsBundle(g)) }.getOrNull() ?: return toast(R.string.toast_no_service)
         val cb = object : ITranslateCallback.Stub() {
             override fun onStage(id: String?, stage: String?, info: Bundle?) {
-                if (stage == LangToUService.STAGE_FAILED) toastMsg(info?.getString("message") ?: "failed")
+                if (stage == EzLangService.STAGE_FAILED) toastMsg(info?.getString("message") ?: "failed")
             }
 
             override fun onBatch(id: String?, results: MutableList<TranslationResult>?) {
@@ -470,7 +470,7 @@ class ReviewActivity : Activity() {
         val id = runCatching { s.beginSession(nsBundle(g)) }.getOrNull() ?: return
         val cb = object : ITranslateCallback.Stub() {
             override fun onStage(sessionId: String?, stage: String?, info: Bundle?) {
-                if (stage == LangToUService.STAGE_DONE) {
+                if (stage == EzLangService.STAGE_DONE) {
                     val pass = info?.getInt("modelPass") ?: 0
                     val folded = info?.getInt("folded") ?: 0
                     val bad = info?.getInt("rejected") ?: 0
@@ -487,9 +487,9 @@ class ReviewActivity : Activity() {
     }
 
     private fun nsBundle(g: Corpus.Game) = Bundle().apply {
-        putString(LangToUService.KEY_PLATFORM, g.platform)
-        putString(LangToUService.KEY_GAME, g.gameId)
-        putString(LangToUService.KEY_TITLE, g.title)
+        putString(EzLangService.KEY_PLATFORM, g.platform)
+        putString(EzLangService.KEY_GAME, g.gameId)
+        putString(EzLangService.KEY_TITLE, g.title)
     }
 
     // ---------- 导入导出 ----------
@@ -573,13 +573,13 @@ class ReviewActivity : Activity() {
         private const val REQ_IMPORT = 72
 
         /** 仅 debug 构建识别：adb 驱动的语料包导入路径。 */
-        const val EXTRA_IMPORT_PATH = "com.langtou.extra.IMPORT_PATH"
+        const val EXTRA_IMPORT_PATH = "com.ezlang.extra.IMPORT_PATH"
 
         /** adb 驱动的指令入口，同样只在 debuggable 构建里生效。 */
-        const val EXTRA_RUN_COMMAND = "com.langtou.extra.RUN_COMMAND"
+        const val EXTRA_RUN_COMMAND = "com.ezlang.extra.RUN_COMMAND"
 
         /** 导出到指定路径（应用可读目录），供 adb 拉回 PC 对账。 */
-        const val EXTRA_EXPORT_PATH = "com.langtou.extra.EXPORT_PATH"
+        const val EXTRA_EXPORT_PATH = "com.ezlang.extra.EXPORT_PATH"
 
         // 列表行内 TextView 的固定 id，避免每次 getView 都新建视图。
         private const val TAG_SRC = 0x4c540001

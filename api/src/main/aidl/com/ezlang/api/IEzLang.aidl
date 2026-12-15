@@ -1,4 +1,4 @@
-// LangToU 翻译服务协议。版本 2（v2 新增 runCommand）。
+// EzLang 翻译服务协议。版本 2（v2 新增 runCommand）。
 //
 // 边界约定（不可违反）：
 //   1. 服务只处理「文本 -> 文本」。内存偏移、表结构、注入时机全部由模拟器负责，
@@ -6,13 +6,13 @@
 //   2. 所有语料按 (platform, gameId) 命名空间隔离，不存在跨游戏生效的条目。
 //   3. lookup() 位于游戏热路径，必须无锁、无 IO、无模型推理，只做哈希查表。
 //      需要模型的一律走 requestReTranslate()/submitTexts()，异步返回。
-package com.langtou.api;
+package com.ezlang.api;
 
-import com.langtou.api.TranslationResult;
-import com.langtou.api.ITranslateCallback;
+import com.ezlang.api.TranslationResult;
+import com.ezlang.api.ITranslateCallback;
 import android.os.Bundle;
 
-interface ILangToU {
+interface IEzLang {
 
     // ---------- 握手 ----------
     /** 协议版本，向后不兼容时递增。模拟器必须校验后再调用其它方法。 */
@@ -72,7 +72,7 @@ interface ILangToU {
     String runCommand(String platform, String gameId, String input, String selected);
 
     // ---------- 导出 / 导入 ----------
-    /** 返回一个可读的 pipe/fd，内容为可移植语料包（见 LangToUBundle 文档）。 */
+    /** 返回一个可读的 pipe/fd，内容为可移植语料包（见 EzLangBundle 文档）。 */
     ParcelFileDescriptor exportBundle(String platform, String gameId, in Bundle opts);
 
     /** 导入语料包，返回 { "imported":int, "skipped":int, "conflicts":int }。 */

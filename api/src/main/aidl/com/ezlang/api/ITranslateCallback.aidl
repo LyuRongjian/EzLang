@@ -1,6 +1,6 @@
-package com.langtou.api;
+package com.ezlang.api;
 
-import com.langtou.api.TranslationResult;
+import com.ezlang.api.TranslationResult;
 import android.os.Bundle;
 
 /**

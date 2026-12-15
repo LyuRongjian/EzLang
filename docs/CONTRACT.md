@@ -1,4 +1,4 @@
-# LangToU 接口契约 v1
+# EzLang 接口契约 v1
 
 给"游戏启动前做批量预译"的独立服务 APK。模拟器与它之间只有**文本**这一种数据，
 没有任何内存地址、偏移、偏移表的概念。
@@ -12,7 +12,7 @@
    一个游戏的译名会污染其它游戏。
 3. **`lookup()` 在热路径上。** 它只做哈希查表，无锁、无 IO、无模型推理、不抛异常。
    任何需要模型的一律走 `submitTexts()/runSession()/requestReTranslate()` 异步回传。
-4. **LangToU 不可用绝不能影响模拟器启动。** `LangToUClient` 吞掉所有异常返回 null，
+4. **EzLang 不可用绝不能影响模拟器启动。** `EzLangClient` 吞掉所有异常返回 null，
    模拟器据此退回内置翻译。没装、被卸载、版本不匹配都走这条路。
 
 ## 控制面 / 数据面分离
@@ -20,7 +20,7 @@
 Android 11+ 分区存储下，两个 app 互相读写对方私有外部目录都被拒绝（已实测）。
 所以：
 
-- **控制面**：Binder（AIDL `ILangToU`）。文本、配置、状态。
+- **控制面**：Binder（AIDL `IEzLang`）。文本、配置、状态。
 - **数据面**：`ParcelFileDescriptor`。导入接受调用方给的 fd，导出由服务建 pipe 返回读端。
   谁持有 fd，谁就有数据的读写权，不需要任何存储权限。
 
@@ -28,10 +28,10 @@ Android 11+ 分区存储下，两个 app 互相读写对方私有外部目录都
 
 ```kotlin
 // 1. 依赖 :api（或它的 aar），并在自己的 manifest 里声明
-<uses-permission android:name="com.langtou.permission.TRANSLATE" />
+<uses-permission android:name="com.ezlang.permission.TRANSLATE" />
 
 // 2. 绑定 + 校验协议；失败就退回内置翻译
-val client = LangToUClient(context)
+val client = EzLangClient(context)
 if (!client.connect()) return
 
 // 3. 上报实测字形集（可选但强烈建议：不报就退回 Shift_JIS 代理判据，结果标待复核）
@@ -56,7 +56,7 @@ val cn = client.lookup("wiiu", "BHBP01", jp) ?: jp     // 未命中保留原文
 schema 一变旧备份就废，而文本能 diff、能手改、能让 PC 批处理直接产出。
 
 ```
-LANGTOU-BUNDLE	1
+EZLANG-BUNDLE	1
 meta	wiiu	BHBP01	怪物猎人3G
 glyphset	<图集实测字符，可为空>
 fold	黑	黒              # 空值 = 删除该字
@@ -86,5 +86,5 @@ AndWellU 一律用 titleId（`0005000010104d00` = MH3G HD 日版，取自 `title
 
 ## 版本
 
-改语义必须 +1 `LangToUClient.PROTOCOL_VERSION`；客户端握手时校验，不匹配即退回内置翻译，
+改语义必须 +1 `EzLangClient.PROTOCOL_VERSION`；客户端握手时校验，不匹配即退回内置翻译，
 不做"尽力兼容"。

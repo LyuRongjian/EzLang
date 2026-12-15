@@ -1,6 +1,6 @@
-package com.langtou.service
+package com.ezlang.service
 
-import com.langtou.api.TranslationResult
+import com.ezlang.api.TranslationResult
 
 /**
  * 手机上用一句话改翻译。

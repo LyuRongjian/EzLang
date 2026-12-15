@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "com.langtou.api"
+    namespace = "com.ezlang.api"
     compileSdk = 36
 
     defaultConfig {

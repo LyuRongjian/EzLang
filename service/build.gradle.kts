@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace = "com.langtou.service"
+    namespace = "com.ezlang.service"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.langtou"
+        applicationId = "com.ezlang"
         minSdk = 28
         targetSdk = 35
         versionCode = 1

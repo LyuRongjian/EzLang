@@ -1,4 +1,4 @@
-# 把 AndWellU 现有的 MH3G 语料转成 LangToU 语料包（.ltu），并叠加补丁层。
+# 把 AndWellU 现有的 MH3G 语料转成 EzLang 语料包（.ltu），并叠加补丁层。
 #
 # 取向说明：
 #   - 补丁层（bundles/patches/）是独立文件，不改 AndWellU 仓库里的原始表，
@@ -9,9 +9,9 @@ param(
     [string]$Manual = 'C:\Users\lvron\Projects\AndWellU\tools\llm\manual_mh3g.tsv',
     [string]$Fold = 'C:\Users\lvron\llmwork\fold_merged.txt',
     [string]$Rewrite = 'C:\Users\lvron\Projects\AndWellU\tools\llm\rewrite_sample.txt',
-    [string]$FoldPatch = 'C:\Users\lvron\Projects\LangToU\bundles\patches\fold_patch.txt',
-    [string]$UnitsPatch = 'C:\Users\lvron\Projects\LangToU\bundles\patches\units_patch.tsv',
-    [string]$Out = 'C:\Users\lvron\Projects\LangToU\bundles\wiiu-0005000010104d00.ltu',
+    [string]$FoldPatch = 'C:\Users\lvron\Projects\EzLang\bundles\patches\fold_patch.txt',
+    [string]$UnitsPatch = 'C:\Users\lvron\Projects\EzLang\bundles\patches\units_patch.tsv',
+    [string]$Out = 'C:\Users\lvron\Projects\EzLang\bundles\wiiu-0005000010104d00.ltu',
     [string]$Platform = 'wiiu',
     [string]$Game = '0005000010104d00',
     [string]$Title = '怪物猎人3G'
@@ -65,7 +65,7 @@ foreach ($kv in ReadPairs $Fold) {
     # 而 台 又是目标 櫃台 的子串 → 闸门每刷一次往句子里多写一个「櫃」。
     # 模拟器的折叠加载器只认单字符目标，这类行在那边从来就是死条目，这里一并丢掉。
     if ($kv[1] -eq '') { $empty++; continue }
-    # 折叠目标必须单字符：模拟器的加载器只认 `parts[1].length == 1`，LangToU 闸门同口径。
+    # 折叠目标必须单字符：模拟器的加载器只认 `parts[1].length == 1`，EzLang 闸门同口径。
     # 真包的底表里混过一条 `构→構造`——那是整词规则走错了层。
     if ($kv[1].Length -ne 1) { $multi++; continue }
     if ($kv[0] -eq $kv[1]) { $identity++; continue }
@@ -86,7 +86,7 @@ foreach ($kv in ReadPairs $UnitsPatch) { $unitPatch[$kv[0]] = $kv[1] }
 
 # ---------- 输出 ----------
 $lines = New-Object System.Collections.Generic.List[string]
-$lines.Add((Row @('LANGTOU-BUNDLE', '1')))
+$lines.Add((Row @('EZLANG-BUNDLE', '1')))
 $lines.Add((Row @('meta', $Platform, $Game, $Title)))
 foreach ($k in $foldMap.Keys) { $lines.Add((Row @('fold', $k, [string]$foldMap[$k]))) }
 

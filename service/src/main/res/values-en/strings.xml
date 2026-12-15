@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">LangToU</string>
+    <string name="app_name">EzLang</string>
 
     <string name="no_game">No corpus yet. Run a game once through the emulator to collect text, or import a .ltu bundle.</string>
     <string name="game_label">Game</string>
@@ -15,7 +15,7 @@
     <string name="action_import">Import bundle</string>
     <string name="action_stats">Status</string>
 
-    <string name="export_name">langtou-%1$s-%2$s.ltu</string>
+    <string name="export_name">ezlang-%1$s-%2$s.ltu</string>
     <string name="toast_run_started">Started, watch the notification</string>
     <string name="toast_run_no_model">No model available, machine translation disabled</string>
     <string name="toast_exported">Exported %1$d entries</string>
@@ -24,7 +24,7 @@
     <string name="toast_saved">Saved as final</string>
     <string name="toast_cleared">Final revoked</string>
     <string name="toast_retranslate">Requeued for retranslation</string>
-    <string name="toast_no_service">Not connected to LangToU service</string>
+    <string name="toast_no_service">Not connected to EzLang service</string>
 
     <string name="dlg_source">Source</string>
     <string name="dlg_missing">Glyphs missing from atlas: %1$s</string>

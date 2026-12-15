@@ -1,10 +1,10 @@
-package com.langtou.service
+package com.ezlang.service
 
 import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
-import com.langtou.api.TranslationResult
+import com.ezlang.api.TranslationResult
 import java.security.MessageDigest
 
 /**
@@ -334,7 +334,7 @@ class Corpus(context: Context) : SQLiteOpenHelper(context.applicationContext, DA
     }
 
     companion object {
-        private const val DATABASE_NAME = "langtou.db"
+        private const val DATABASE_NAME = "ezlang.db"
         private const val DATABASE_VERSION = 1
 
         private val HEX = "0123456789abcdef".toCharArray()

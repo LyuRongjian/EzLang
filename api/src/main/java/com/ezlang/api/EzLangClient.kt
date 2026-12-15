@@ -1,4 +1,4 @@
-package com.langtou.api
+package com.ezlang.api
 
 import android.content.ComponentName
 import android.content.Context
@@ -13,19 +13,19 @@ import java.util.concurrent.TimeUnit
  * 模拟器侧的调用门面。所有模拟器项目只需要依赖这个类，不直接接触 AIDL。
  *
  * 设计取向：绑定失败绝不抛异常，一律返回 null / 空结果，让调用方自然退回
- * 「应用内自带翻译」。这样 LangToU 没装、被卸载、版本不匹配都不会让模拟器起不来。
+ * 「应用内自带翻译」。这样 EzLang 没装、被卸载、版本不匹配都不会让模拟器起不来。
  */
-class LangToUClient(private val context: Context) {
+class EzLangClient(private val context: Context) {
 
     @Volatile
-    private var service: ILangToU? = null
+    private var service: IEzLang? = null
 
     @Volatile
     private var bound = false
 
     private val connection = object : ServiceConnection {
         override fun onServiceConnected(name: ComponentName, binder: IBinder) {
-            val api = ILangToU.Stub.asInterface(binder)
+            val api = IEzLang.Stub.asInterface(binder)
             service = api
             connected.countDown()
         }
@@ -106,8 +106,8 @@ class LangToUClient(private val context: Context) {
     fun stats(): Bundle? = runCatching { service?.stats() }.getOrNull()
 
     companion object {
-        const val ACTION = "com.langtou.api.ILangToU"
-        const val SERVICE_PACKAGE = "com.langtou"
+        const val ACTION = "com.ezlang.api.IEzLang"
+        const val SERVICE_PACKAGE = "com.ezlang"
 
         /** 改接口语义时必须 +1，客户端据此拒绝旧服务。 */
         const val PROTOCOL_VERSION = 2  // v2: 新增 runCommand

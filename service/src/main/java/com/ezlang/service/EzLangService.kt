@@ -1,4 +1,4 @@
-package com.langtou.service
+package com.ezlang.service
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -11,10 +11,10 @@ import android.os.ParcelFileDescriptor
 import android.os.Process
 import android.os.RemoteException
 import android.util.Log
-import com.langtou.api.ILangToU
-import com.langtou.api.ITranslateCallback
-import com.langtou.api.LangToUClient
-import com.langtou.api.TranslationResult
+import com.ezlang.api.IEzLang
+import com.ezlang.api.ITranslateCallback
+import com.ezlang.api.EzLangClient
+import com.ezlang.api.TranslationResult
 import java.io.BufferedOutputStream
 import java.io.FileInputStream
 import java.io.FileOutputStream
@@ -25,12 +25,12 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * LangToU 服务端。
+ * EzLang 服务端。
  *
  * 同一时刻只跑一个会话：模型推理会吃满 CPU 与内存，并发只会互相拖慢，
  * 还给手机叠加不必要的内存压力。排队更可控，也更符合"翻译是准备工作，不是游戏的一部分"。
  */
-class LangToUService : Service() {
+class EzLangService : Service() {
 
     private lateinit var corpus: Corpus
     private val hub = BackendHub()
@@ -43,7 +43,7 @@ class LangToUService : Service() {
         Thread({
             Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND)
             r.run()
-        }, "langtou-worker")
+        }, "ezlang-worker")
     }
 
     private val sessions = ConcurrentHashMap<String, Session>()
@@ -74,7 +74,7 @@ class LangToUService : Service() {
         super.onCreate()
         corpus = Corpus(applicationContext)
         ensureChannel()
-        Log.i(TAG, "LangToU up; backend=${hub.active.id}")
+        Log.i(TAG, "EzLang up; backend=${hub.active.id}")
     }
 
     override fun onBind(intent: Intent?): android.os.IBinder = Stub()
@@ -104,16 +104,16 @@ class LangToUService : Service() {
 
     // ---------- Binder ----------
 
-    inner class Stub : ILangToU.Stub() {
+    inner class Stub : IEzLang.Stub() {
 
-        override fun protocolVersion(): Int = LangToUClient.PROTOCOL_VERSION
+        override fun protocolVersion(): Int = EzLangClient.PROTOCOL_VERSION
 
         override fun capabilities(): Bundle = Bundle().apply {
             putStringArray("backends", hub.active.id.split(',').toTypedArray())
             putBoolean("modelReady", hub.ready)
             putLong("modelBytes", hub.active.bytes)
             putInt("maxBatch", MAX_BATCH)
-            putInt("protocol", LangToUClient.PROTOCOL_VERSION)
+            putInt("protocol", EzLangClient.PROTOCOL_VERSION)
         }
 
         override fun setGlyphSet(platform: String, gameId: String, glyphs: String?) {
@@ -442,7 +442,7 @@ class LangToUService : Service() {
     /** 只有声明了 TRANSLATE 权限的调用方可改语料与跑会话；自身界面（同 uid）放行。 */
     private fun enforceCaller(what: String) {
         if (Binder.getCallingUid() == Process.myUid()) return
-        enforceCallingPermission(PERM_TRANSLATE, "调用 LangToU $what")
+        enforceCallingPermission(PERM_TRANSLATE, "调用 EzLang $what")
     }
 
     // ---------- 前台通知 ----------
@@ -456,7 +456,7 @@ class LangToUService : Service() {
 
     private fun buildNotification(text: String): Notification =
         Notification.Builder(this, CHAN)
-            .setContentTitle("LangToU 翻译服务")
+            .setContentTitle("EzLang 翻译服务")
             .setContentText(text)
             .setSmallIcon(android.R.drawable.stat_notify_sync)
             .setOngoing(true)
@@ -482,10 +482,10 @@ class LangToUService : Service() {
     }
 
     companion object {
-        private const val TAG = "LangToU"
-        private const val CHAN = "langtou.work"
+        private const val TAG = "EzLang"
+        private const val CHAN = "ezlang.work"
         private const val N_ID = 4101
-        private const val PERM_TRANSLATE = "com.langtou.permission.TRANSLATE"
+        private const val PERM_TRANSLATE = "com.ezlang.permission.TRANSLATE"
 
         private const val MAX_BATCH = 256
         private const val BATCH = 24
@@ -509,6 +509,6 @@ class LangToUService : Service() {
         const val ERR_INTERNAL = 3
 
         /** 模拟器侧统一入口动作，与 api 模块保持一致。 */
-        const val ACTION_BIND = "com.langtou.api.ILangToU"
+        const val ACTION_BIND = "com.ezlang.api.IEzLang"
     }
 }

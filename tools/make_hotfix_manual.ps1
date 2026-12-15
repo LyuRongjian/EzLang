@@ -5,9 +5,9 @@
 param(
     [string]$Manual = 'C:\Users\lvron\Projects\AndWellU\tools\llm\manual_mh3g.tsv',
     [string]$FoldBase = 'C:\Users\lvron\llmwork\fold_merged.txt',
-    [string]$FoldPatch = 'C:\Users\lvron\Projects\LangToU\bundles\patches\fold_patch.txt',
-    [string]$UnitsPatch = 'C:\Users\lvron\Projects\LangToU\bundles\patches\units_patch.tsv',
-    [string]$Out = 'C:\Users\lvron\Projects\LangToU\out\manual_hotfix.txt'
+    [string]$FoldPatch = 'C:\Users\lvron\Projects\EzLang\bundles\patches\fold_patch.txt',
+    [string]$UnitsPatch = 'C:\Users\lvron\Projects\EzLang\bundles\patches\units_patch.tsv',
+    [string]$Out = 'C:\Users\lvron\Projects\EzLang\out\manual_hotfix.txt'
 )
 $ErrorActionPreference = 'Stop'
 

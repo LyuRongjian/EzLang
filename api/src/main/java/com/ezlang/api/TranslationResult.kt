@@ -1,4 +1,4 @@
-package com.langtou.api
+package com.ezlang.api
 
 import android.os.Parcel
 import android.os.Parcelable

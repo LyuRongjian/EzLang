@@ -1,6 +1,6 @@
-package com.langtou.service
+package com.ezlang.service
 
-import com.langtou.api.TranslationResult
+import com.ezlang.api.TranslationResult
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue

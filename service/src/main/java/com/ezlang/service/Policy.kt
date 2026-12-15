@@ -1,6 +1,6 @@
-package com.langtou.service
+package com.ezlang.service
 
-import com.langtou.api.TranslationResult
+import com.ezlang.api.TranslationResult
 
 /**
  * 译文收敛管线。与模型无关：任何后端（llama.cpp / ML Kit / 以后换型）的输出都走这里，

@@ -21,6 +21,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "LangToU"
+rootProject.name = "EzLang"
 include(":api")
 include(":service")

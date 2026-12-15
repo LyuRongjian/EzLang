@@ -12,30 +12,30 @@
       但不会误暴露给系统里其它组件。换模拟器时只需在新 app 的 manifest 里 uses-permission。
     -->
     <permission
-        android:name="com.langtou.permission.TRANSLATE"
+        android:name="com.ezlang.permission.TRANSLATE"
         android:protectionLevel="normal"
-        android:label="LangToU translation access" />
+        android:label="EzLang translation access" />
 
     <application
         android:allowBackup="false"
-        android:label="LangToU"
+        android:label="EzLang"
         android:supportsRtl="true"
-        android:theme="@style/Theme.LangToU">
+        android:theme="@style/Theme.EzLang">
 
         <service
-            android:name=".LangToUService"
+            android:name=".EzLangService"
             android:exported="true"
             android:foregroundServiceType="dataSync"
-            android:permission="com.langtou.permission.TRANSLATE">
+            android:permission="com.ezlang.permission.TRANSLATE">
             <intent-filter>
-                <action android:name="com.langtou.api.ILangToU" />
+                <action android:name="com.ezlang.api.IEzLang" />
             </intent-filter>
         </service>
 
         <activity
             android:name=".ReviewActivity"
             android:exported="true"
-            android:label="LangToU 校对"
+            android:label="EzLang 校对"
             android:launchMode="singleTask">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

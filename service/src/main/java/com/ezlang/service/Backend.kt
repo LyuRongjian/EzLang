@@ -1,4 +1,4 @@
-package com.langtou.service
+package com.ezlang.service
 
 import android.util.Log
 
@@ -67,7 +67,7 @@ class BackendHub(private val onUsed: (String) -> Unit = {}) {
     fun translate(texts: List<String>, glossary: List<Pair<String, String>>, hint: String?): List<String?> {
         if (!active.ready) return texts.map { null }
         return runCatching { active.translate(texts, glossary, hint) }
-            .onFailure { Log.w("LangToU", "backend ${active.id} failed", it) }
+            .onFailure { Log.w("EzLang", "backend ${active.id} failed", it) }
             .getOrDefault(texts.map { null })
     }
 }
