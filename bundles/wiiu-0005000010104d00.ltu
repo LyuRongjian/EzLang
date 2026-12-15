@@ -1,5 +1,5 @@
 LANGTOU-BUNDLE	1
-meta	wiiu	0005000010104d00	MONSTER HUNTER 3(tri-)G HD Ver.
+meta	wiiu	0005000010104d00	怪物猎人3G
 fold	«	《
 fold	·	・
 fold	»	》
@@ -644,18 +644,13 @@ fold	肾	腎
 fold	胶	膠
 fold	脉	脈
 fold	辩	辯
-fold	构	構造
 fold	虑	慮
-fold	吧	
-fold	吗	
-fold	呢	
-fold	啊	
-fold	噢	
-fold	ー	
 fold	黑	黒
 fold	德	徳
 fold	增	増
-fold	～	〜
+fold	～	~
+fold	〜	~
+fold	—	ー
 rewrite	虚拟	假
 rewrite	仿真	擬似
 rewrite	獠牙	尖牙
@@ -969,7 +964,7 @@ unit	0	manual	ウラガンキンの狩猟	爆鎚竜的狩猟
 unit	0	manual	大空を制す、蒼天の王	主宰蒼穹的蒼天之王	
 unit	0	manual	狩られる前に狩れ！	在被猟殺之前就去猟殺！	
 unit	0	manual	凍土の大合戦	凍土大戦	
-unit	0	manual	ミュージカル～彩鳥の舞～	音楽劇〜彩鳥的舞蹈〜	
+unit	0	manual	ミュージカル～彩鳥の舞～	音楽劇~彩鳥的舞蹈~	
 unit	0	manual	塵雪の乱気流	塵雪乱气流	
 unit	0	manual	カウンターバランス！	平衡対抗！	
 unit	0	manual	恐暴の宴	暴虐的盛宴	
@@ -1047,12 +1042,12 @@ unit	0	manual	拡張データを保存する設定にしました。	已設置�
 unit	0	manual	データを削除した後に新しく作成して、	削除数拠後重新創建，	
 unit	0	manual	拡張データを削除した後に新しく作成して、	在削除拡展数拠後重新創建，	
 unit	0	manual	≪セーブデータの移行について≫	≪関于保存数拠遷移≫	
-unit	0	manual	メイン画面の方を見るっチャ～！	看主界面的地方〜！	
+unit	0	manual	メイン画面の方を見るっチャ～！	看主界面的地方~！	
 unit	0	manual	メイン画面をチェックするンバ！	検査主界面！	
 unit	0	manual	セット	套装	
-unit	0	manual	～ニャン丸からのアドバイス～	〜來自猫丸的建議〜	
+unit	0	manual	～ニャン丸からのアドバイス～	~來自猫丸的建議~	
 unit	0	manual	プレイ中は、適度な休憩を心がけるゼヨ！	游戯過程中，請盡量適当休息，Zeyo！	
-unit	0	manual	～奇面族流・狩りの心得～	〜奇面族流派・狩猟心得〜	
+unit	0	manual	～奇面族流・狩りの心得～	~奇面族流派・狩猟心得~	
 unit	0	manual	プレイ中は、適度な休憩を心がけるっチャ！	游戯過程中，請盡量適当休息哦！	
 unit	0	manual	キャラクターを作成して、	創建角色，	
 unit	0	manual	ゲームデータを選び、	選択游戯数拠，	
@@ -2689,7 +2684,7 @@ unit	0	manual	ドスバギィの皮。	多斯巴吉的皮。
 unit	0	manual	ドスバギィの上質な皮。	多斯巴吉的優質皮革。	
 unit	0	manual	特に上質なドスバギィの皮。	尤其是高品質的多斯巴吉皮。	
 unit	0	manual	ドスバギィから採れる頑丈な	從多斯巴吉采集的堅固	
-unit	0	manual	バギィのボスである象徴。	巴吉的首領——象征。	
+unit	0	manual	バギィのボスである象徴。	巴吉的首領ーー象征。	
 unit	0	manual	より狂暴なバギィを束ねる	馭使更狂暴的巴吉	
 unit	0	manual	フロギィの鱗。その鮮やかな	跳狗竜的鱗片。那鮮明的	
 unit	0	manual	フロギィから剥ぎ取った上質な	從跳狗竜身上剥離的優質	
@@ -2840,7 +2835,7 @@ unit	0	manual	水かきに生える鋭い爪。	水栖動物生長的鋒利爪�
 unit	0	manual	限られた海竜が持つ、非常に	有限的海竜所擁有的、非常	
 unit	0	manual	ごく一部の海竜が持つ、重厚	極少数海竜所擁有的厚重	
 unit	0	manual	海竜から切り取られた尻尾。	從海竜上被剪下的尾巴。	
-unit	0	manual	水の王者、ラギアクルスの角。	水的王者——海竜的角。	
+unit	0	manual	水の王者、ラギアクルスの角。	水的王者ーー海竜的角。	
 unit	0	manual	海竜ラギアクルスの上質な角。	海竜海竜的高品質角。	
 unit	0	manual	海竜からまれに採れる玉石。	從海竜中偶爾能采集到的玉石。	
 unit	0	manual	ごく一部の海竜からのみ採れる	僅能從極少数海竜身上獲取	
@@ -3870,7 +3865,7 @@ unit	0	manual	別名“土砂竜”。暑さから身を守る	別名「土砂�
 unit	0	manual	凍土に生息する、ボルボロスの亜種。	生活在凍土中的、土砂竜的亜種。	
 unit	0	manual	巨大な獣竜種。頑強な顎で岩盤を細か	巨大的獣竜種。強壮的下顎将岩層碾碎	
 unit	0	manual	“鋼鎚竜”の異名を持つウラガンキン	擁有「鋼鎚竜」別名的爆鎚竜	
-unit	0	manual	“尾槌竜”の名に違わぬ、ハンマー	名副其実的「終局竜」——鎚子	
+unit	0	manual	“尾槌竜”の名に違わぬ、ハンマー	名副其実的「終局竜」ーー鎚子	
 unit	0	manual	赤銅色の外殻と、斧のような形状の	赤銅色的外殻，以及斧形般的	
 unit	0	manual	陸の女王の異名を持つ“雌火竜”。	擁有陸之女王稱號的「雌火竜」。	
 unit	0	manual	鮮やかな桃色の甲殻を持つリオレイア	擁有鮮明桃色外殻的雌火竜	
@@ -4237,7 +4232,7 @@ unit	0	manual	フィールドのどこかにいる山菜ジイさんは	田野�
 unit	0	manual	また、山菜ジイさんは、「特産キノコ」や	此外，山菜爺爺説，「特産茸」以及	
 unit	0	manual	岩や卵などを手に入れた際に、	獲得岩石或蛋等時，	
 unit	0	manual	運搬状態はハンターがアイテムを	搬運状態是猟人将道具	
-unit	0	manual	それ以外の行動を行ったり、大きな段差から	采取其他行動，或從較大的台階上	
+unit	0	manual	それ以外の行動を行ったり、大きな段差から	采取其他行動，或從較大的高低差上	
 unit	0	manual	また、モンスターから攻撃を受けた場合も	此外，如果被怪物攻撃的話也會	
 unit	0	manual	運搬はキャンプにある赤い納品ＢＯＸに	搬運送至露営処的紅色交付箱中	
 unit	0	manual	ペイントボールをモンスターに	把彩球投給怪物	
@@ -4752,7 +4747,7 @@ unit	0	manual	ザー麺	炸面
 unit	0	manual	ざーめん	扎門	
 unit	0	manual	せんずり	扇子	
 unit	0	manual	オナニー	自慰	
-unit	0	manual	おなにー	姐姐〜	
+unit	0	manual	おなにー	姐姐~	
 unit	0	manual	クンニ	Kunnin	
 unit	0	manual	くんに	給君	
 unit	0	manual	ファック	汚	

@@ -11,9 +11,9 @@ param(
     [string]$Rewrite = 'C:\Users\lvron\Projects\AndWellU\tools\llm\rewrite_sample.txt',
     [string]$FoldPatch = 'C:\Users\lvron\Projects\LangToU\bundles\patches\fold_patch.txt',
     [string]$UnitsPatch = 'C:\Users\lvron\Projects\LangToU\bundles\patches\units_patch.tsv',
-    [string]$Out = 'C:\Users\lvron\Projects\LangToU\bundles\wiiu-BHBP01.ltu',
+    [string]$Out = 'C:\Users\lvron\Projects\LangToU\bundles\wiiu-0005000010104d00.ltu',
     [string]$Platform = 'wiiu',
-    [string]$Game = 'BHBP01',
+    [string]$Game = '0005000010104d00',
     [string]$Title = '怪物猎人3G'
 )
 
@@ -57,14 +57,25 @@ function ReadPairs([string]$path) {
 # 它们是 no-op，只会让表越来越难读，这里丢掉；"哪些字已确认"该由字形集报告记录。
 $foldMap = [ordered]@{}
 $identity = 0
+$empty = 0
+$multi = 0
 foreach ($kv in ReadPairs $Fold) {
     if ($kv[0].Length -ne 1) { continue }
+    # 空目标 = 删字，不是折叠。真机事故：吧→'' 让词规则 吧台→櫃台 的键塌成 台，
+    # 而 台 又是目标 櫃台 的子串 → 闸门每刷一次往句子里多写一个「櫃」。
+    # 模拟器的折叠加载器只认单字符目标，这类行在那边从来就是死条目，这里一并丢掉。
+    if ($kv[1] -eq '') { $empty++; continue }
+    # 折叠目标必须单字符：模拟器的加载器只认 `parts[1].length == 1`，LangToU 闸门同口径。
+    # 真包的底表里混过一条 `构→構造`——那是整词规则走错了层。
+    if ($kv[1].Length -ne 1) { $multi++; continue }
     if ($kv[0] -eq $kv[1]) { $identity++; continue }
     $foldMap[$kv[0]] = $kv[1]
 }
 $foldPatchCount = 0
 foreach ($kv in ReadPairs $FoldPatch) {
     if ($kv[0].Length -ne 1) { continue }
+    if ($kv[1] -eq '') { $empty++; continue }
+    if ($kv[1].Length -ne 1) { $multi++; continue }
     if (-not $foldMap.Contains($kv[0])) { $foldPatchCount++ }
     $foldMap[$kv[0]] = $kv[1]
 }
@@ -105,6 +116,6 @@ foreach ($l in Get-Content $Manual -Encoding UTF8) {
 New-Item -ItemType Directory -Force -Path (Split-Path $Out) | Out-Null
 [IO.File]::WriteAllLines($Out, $lines, (New-Object System.Text.UTF8Encoding($false)))
 
-"fold=$($foldMap.Count) (dropped_identity=$identity patch_new=$foldPatchCount) rewrite=$rewriteCount glossary=$glossCount"
+"fold=$($foldMap.Count) (dropped_identity=$identity dropped_empty=$empty dropped_multichar=$multi patch_new=$foldPatchCount) rewrite=$rewriteCount glossary=$glossCount"
 "units=$total kana_in_final=$kanaBad patched=$patched"
 "out=$Out size=" + (Get-Item $Out).Length

@@ -14,7 +14,7 @@ import org.junit.Test
  */
 class PolicyTest {
 
-    private val foldOnly = mapOf('击' to "撃", '吧' to "", '獵' to "猟")
+    private val foldOnly = mapOf('击' to "撃", '獵' to "猟")
 
     @Test
     fun `词表在折叠之后仍然命中`() {
@@ -26,13 +26,28 @@ class PolicyTest {
 
     @Test
     fun `目标会被折叠改写时整条作废`() {
-        // `柜台→吧台` 会因为 `吧→''` 变成 `台`；宁可丢弃也不静默变形。
+        // 目标词自己还会被折叠表改写，说明写的不是图集最终形态：丢弃，不静默变形。
         val p = Policy(
-            null, foldOnly,
-            listOf("柜台" to "吧台", "柜台" to "櫃台"),
+            null, mapOf('檯' to "台", '击' to "撃"),
+            listOf("柜台" to "櫃檯", "柜台" to "櫃台"),
         )
         assertEquals(1, p.droppedRewrites)
         assertEquals("櫃台", p.normalise("柜台"))
+    }
+
+    @Test
+    fun `自指的词规则整条作废`() {
+        // 真机事故：删字折叠 `吧→''` 把 `吧台→櫃台` 的键塌成 `台`，而 `台` 就落在目标 `櫃台` 里，
+        // 于是每回刷一次句子里多一个「櫃」（櫃柜台→櫃櫃櫃台→…）。字仍画得出，通过率断言看不见，
+        // 只有"键不得是目标的子串"和幂等断言拦得住。
+        val self = Policy(null, emptyMap(), listOf("台" to "櫃台"))
+        assertEquals(1, self.droppedRewrites)
+        assertEquals("柜台", self.normalise("柜台"))
+
+        // 删除映射不是折叠：模拟器的加载器只认单字符目标，这些行一直是死条目，端上同口径忽略。
+        val delete = Policy(null, mapOf('吧' to ""), emptyList())
+        assertEquals(1, delete.ignoredFolds)
+        assertEquals("吧台", delete.normalise("吧台"))
     }
 
     @Test
@@ -45,10 +60,10 @@ class PolicyTest {
     @Test
     fun `假名即使能编码也必须拒绝`() {
         val p = Policy(null, foldOnly, emptyList())
-        // 「吧」在折叠表里是删除映射，所以这条走的是 FOLDED，而不是 READY。
-        val r = p.finalise("その怪物を倒せ", "那个怪物打倒吧")
+        // 折叠把简体换成图集里的日文字形，文本被改写，状态是 FOLDED 而不是 READY。
+        val r = p.finalise("その怪物を倒せ", "那个怪物反击")
         assertEquals(TranslationResult.FOLDED, r.status)
-        assertEquals("那个怪物打倒", r.text)
+        assertEquals("那个怪物反撃", r.text)
 
         val kana = p.finalise("その怪物を倒せ", "那個怪")
         assertEquals(TranslationResult.READY, kana.status)

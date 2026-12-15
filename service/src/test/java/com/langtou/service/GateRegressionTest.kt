@@ -100,10 +100,44 @@ class GateRegressionTest {
             .map { unescape(it[1]) to unescape(it[2]) }
         assertEquals("折叠键必须是单字符", 0, fold.count { it.first.length != 1 })
         assertEquals("不允许自映射", 0, fold.count { it.first == it.second })
+        // 折叠目标必须单字符。模拟器的加载器只认 `parts[1].length == 1`，多字符目标在那边是死条目、
+        // 在这边却会整串改写译文（真包的底表混过一条 `构→構造`），两端就不是同一套字形了。
+        assertEquals("折叠目标必须是单字符：" + fold.filter { it.second.length != 1 }.take(3),
+            0, fold.count { it.second.length != 1 })
         // 目标若本身又是键，折叠需要两跳才落到图集字形，单次替换画不出来。
         val keys = fold.map { it.first }.toSet()
         val chained = fold.filter { (_, v) -> v.any { c -> c.toString() in keys } }
         assertTrue("存在折叠链：" + chained.take(3), chained.isEmpty())
+    }
+
+    /**
+     * 幂等性：`normalise(normalise(x)) == normalise(x)`。
+     *
+     * 回刷会把上一轮的成品再喂一遍闸门，非幂等就会累积——真机上 `吧→''`（删字）让
+     * `吧台→櫃台` 的键塌成 `台`，于是每刷一次句子里多一个「櫃」（櫃柜台→櫃櫃櫃台→…）。
+     * 上面的通过率断言看不见这种污染（字仍能画出来，只是越变越长），只有幂等断言拦得住。
+     */
+    @Test
+    fun `闸门必须幂等`() {
+        val file = bundleFile() ?: return
+        val fold = LinkedHashMap<Char, String>()
+        val rewrite = ArrayList<Pair<String, String>>()
+        val finals = ArrayList<String>()
+        file.readLines(Charsets.UTF_8).forEach { line ->
+            val c = line.split('\t').map { unescape(it) }
+            when (c[0]) {
+                "fold" -> if (c.size >= 3 && c[1].length == 1) fold[c[1][0]] = c[2]
+                "rewrite" -> if (c.size >= 3 && c[1].isNotEmpty()) rewrite += c[1] to c[2]
+                "unit" -> if (c.size >= 5 && c[4].isNotEmpty()) finals += c[4]
+            }
+        }
+        val policy = Policy(null, fold, rewrite)
+        val unstable = finals.filter { policy.normalise(policy.normalise(it)) != policy.normalise(it) }
+        assertTrue(
+            "有 ${unstable.size} 条译文回刷后会继续变形（规则不自洽）：" +
+                unstable.take(3).joinToString(" | ") { "${it} -> ${policy.normalise(policy.normalise(it))}" },
+            unstable.isEmpty(),
+        )
     }
 
     private fun bundleFile(): File? = listOf(

@@ -146,6 +146,28 @@ class Corpus(context: Context) : SQLiteOpenHelper(context.applicationContext, DA
         return true
     }
 
+    /**
+     * 规则变更后重刷一行：只更新文本与闸门结论，`origin` 保持原样。
+     *
+     * 不能用 [put]——它对人工定稿一律跳过，而"改一条字形规则要重刷 79 句"动的正是这些行；
+     * 也不能走 [setManual]——那会把模型译文伪装成人工定稿，来源信息一旦污染就再也查不回来。
+     */
+    fun rebrush(platform: String, gameId: String, source: String, r: TranslationResult): Boolean {
+        writableDatabase.update(
+            "unit",
+            ContentValues().apply {
+                put("final", r.text)
+                put("status", r.status)
+                put("missing", r.missing)
+                put("quality", r.quality)
+                put("updated", System.currentTimeMillis())
+            },
+            "platform=? AND game_id=? AND src_hash=?",
+            arrayOf(platform, gameId, digest(source)),
+        )
+        return true
+    }
+
     /** 人工定稿；[final] 为 null 表示撤销。 */
     fun setManual(platform: String, gameId: String, source: String, final: String?) {
         val hash = digest(source)

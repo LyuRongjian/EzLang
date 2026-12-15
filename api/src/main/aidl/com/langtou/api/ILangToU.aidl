@@ -1,4 +1,4 @@
-// LangToU 翻译服务协议。版本 1。
+// LangToU 翻译服务协议。版本 2（v2 新增 runCommand）。
 //
 // 边界约定（不可违反）：
 //   1. 服务只处理「文本 -> 文本」。内存偏移、表结构、注入时机全部由模拟器负责，
@@ -58,6 +58,18 @@ interface ILangToU {
     // ---------- 人工定稿（覆盖模型结果） ----------
     /** final_ 为 null 表示撤销人工定稿，恢复模型结果。 */
     void override(String platform, String gameId, String text, String final_);
+
+    /**
+     * 执行一句自然语言指令并同步返回给人看的说明。
+     *
+     * 这条路径不碰模型：它改的是约束层（字形/词/术语）与整句定稿，并按新规则重刷受影响
+     * 的既有译文。界面上"说了话却没生效"是不可接受的，所以返回值必须把改了几条讲清楚。
+     *
+     * input 例："「黑」用「黒」"、"「仲間」统一译成「同伴」"、
+     *          "「原文」改成「译文」"、"撤销「仲間」"、"查 仲間"、"重判全部"。
+     * selected 为界面当前选中原文，供"这句改成「X」"这类无主语指令；无选中传 null。
+     */
+    String runCommand(String platform, String gameId, String input, String selected);
 
     // ---------- 导出 / 导入 ----------
     /** 返回一个可读的 pipe/fd，内容为可移植语料包（见 LangToUBundle 文档）。 */

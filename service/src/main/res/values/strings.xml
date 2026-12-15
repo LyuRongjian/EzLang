@@ -41,4 +41,11 @@
     <string name="row_status_rejected">缺字</string>
     <string name="row_status_pending">待翻</string>
     <string name="row_origin_manual">人工</string>
+<string name="action_cmd">执行</string>
+    <string name="cmd_hint">用一句话改翻译，如「黑」用「黒」</string>
+    <string name="cmd_result">执行结果</string>
+    <string name="toast_selected">已选中，可说「这句改成…」</string>
+    <string name="toast_cmd_empty">先说一句要怎么改</string>
+    <string name="toast_cmd_failed">指令失败：%1$s</string>
+    <string name="toast_export_failed">导出失败：%1$s</string>
 </resources>

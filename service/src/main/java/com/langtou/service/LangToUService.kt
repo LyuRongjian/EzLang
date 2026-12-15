@@ -35,6 +35,9 @@ class LangToUService : Service() {
     private lateinit var corpus: Corpus
     private val hub = BackendHub()
 
+    /** 自然语言改翻译的执行器；复用服务的策略缓存与失效路径，避免出现第二个闸门。 */
+    private val commands by lazy { CommandRunner(corpus, ::policyFor, ::invalidate) { hub.ready } }
+
     private val worker: Executor = Executors.newSingleThreadExecutor { r ->
         // 线程工厂里显式设 Android 后台优先级，否则批量翻译会跟游戏渲染抢 CPU。
         Thread({
@@ -282,6 +285,18 @@ class LangToUService : Service() {
                 corpus.setManual(platform, gameId, src, final_.trim())
                 hot["$platform/$gameId\u0000$src"] = final_.trim()
             }
+        }
+
+        /**
+         * 自然语言改翻译。与 [override] 的区别是刻意的：
+         * override 是显式兜底通道，写什么算什么；这里必须过闸门，因为用户说的
+         * 「这句改成 X」十次里有几次带的正是图集画不出来的字形（黑/德/增），
+         * 静默写进去只会得到"改完还是日文"。能折叠的自动折，折不动的当场说清楚。
+         */
+        override fun runCommand(platform: String, gameId: String, input: String, selected: String?): String {
+            enforceCaller("runCommand")
+            if (input.isBlank()) return ""
+            return commands.run(platform, gameId, input, selected?.trim().orEmpty().ifEmpty { null })
         }
 
         /**

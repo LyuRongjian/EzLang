@@ -99,6 +99,10 @@ class LangToUClient(private val context: Context) {
     fun override(platform: String, gameId: String, text: String, final: String?): Boolean =
         runCatching { service?.override(platform, gameId, text, final); true }.getOrDefault(false)
 
+    /** 自然语言改翻译。同步返回给人看的说明；服务没连上返回 null。 */
+    fun runCommand(platform: String, gameId: String, input: String, selected: String? = null): String? =
+        runCatching { service?.runCommand(platform, gameId, input, selected) }.getOrNull()
+
     fun stats(): Bundle? = runCatching { service?.stats() }.getOrNull()
 
     companion object {
@@ -106,7 +110,7 @@ class LangToUClient(private val context: Context) {
         const val SERVICE_PACKAGE = "com.langtou"
 
         /** 改接口语义时必须 +1，客户端据此拒绝旧服务。 */
-        const val PROTOCOL_VERSION = 1
+        const val PROTOCOL_VERSION = 2  // v2: 新增 runCommand
 
         private const val BIND_TIMEOUT_MS = 2000L
     }

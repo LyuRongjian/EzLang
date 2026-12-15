@@ -50,6 +50,7 @@ class ReviewActivity : Activity() {
     private lateinit var listView: ListView
     private lateinit var emptyView: TextView
     private lateinit var runButton: Button
+    private var cmdButton: Button? = null
 
     private var games: List<Corpus.Game> = emptyList()
     private var filter = FILTER_ALL
@@ -58,13 +59,29 @@ class ReviewActivity : Activity() {
     /** 绑定是异步的，adb 传进来的导入路径要等连上服务再执行。 */
     private var pendingImportPath: String? = null
 
+    /** 同上：adb 传进来的自然语言指令。真机验证不必依赖软键盘。 */
+    private var pendingCommand: String? = null
+    private var pendingExportPath: String? = null
+    private var commandInput: EditText? = null
+    private var selectedSource: String? = null
+
     private val conn = object : ServiceConnection {
         override fun onServiceConnected(name: ComponentName?, service: android.os.IBinder?) {
             svc = ILangToU.Stub.asInterface(service)
             runButton.isEnabled = true
+            cmdButton?.isEnabled = true
             pendingImportPath?.let {
                 pendingImportPath = null
                 importFromPath(it)
+            }
+            pendingCommand?.let {
+                pendingCommand = null
+                commandInput?.setText(it)
+                submitCommand()
+            }
+            pendingExportPath?.let {
+                pendingExportPath = null
+                exportToPath(it)
             }
         }
 
@@ -112,10 +129,65 @@ class ReviewActivity : Activity() {
         // 调试期入口：真机验证要能被 adb 驱动，否则每次都得手点界面。
         // 只在 debuggable 构建里生效，正式版不会留这个后门。
         val path = intent?.getStringExtra(EXTRA_IMPORT_PATH)
-        if (!path.isNullOrBlank() && (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+        if (!path.isNullOrBlank() && debugEntry()) {
             pendingImportPath = path
         }
+        val cmd = intent?.getStringExtra(EXTRA_RUN_COMMAND)
+        if (!cmd.isNullOrBlank() && debugEntry()) {
+            pendingCommand = cmd
+        }
+        val exportTo = intent?.getStringExtra(EXTRA_EXPORT_PATH)
+        if (!exportTo.isNullOrBlank() && debugEntry()) {
+            pendingExportPath = exportTo
+        }
         reloadGames()
+    }
+
+    /**
+     * 真机改完的规则/定稿要能回灌 PC 源表，否则端上就成了只进不出的黑洞。
+     * 走 Binder 拿服务写好的 fd，再落到应用自己的外部目录，adb 直接 pull。
+     */
+    private fun exportToPath(path: String) {
+        val s = svc ?: return toast(R.string.toast_no_service)
+        val g = currentGame() ?: return toast(R.string.no_game)
+        thread(name = "ltu-export") {
+            val outcome = runCatching {
+                s.exportBundle(g.platform, g.gameId, null).use { pfd ->
+                    ParcelFileDescriptor.AutoCloseInputStream(pfd).use { input ->
+                        File(path).apply { parentFile?.mkdirs() }.outputStream().use { input.copyTo(it) }
+                    }
+                }
+                File(path).length()
+            }
+            runOnUiThread {
+                val n = outcome.getOrNull()
+                if (n == null) toastMsg(getString(R.string.toast_export_failed, outcome.exceptionOrNull()?.message ?: "?"))
+                else toastMsg("已导出 $path（$n 字节）")
+            }
+        }
+    }
+
+    private fun debugEntry(): Boolean =
+        (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
+
+    /**
+     * Activity 被复用时 onCreate 不会再走，adb 发来的新指令会静静躺在 intent 里。
+     * 之前连着发四条、只落地最后一条，就是这个原因。
+     */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (!debugEntry()) return
+        intent.getStringExtra(EXTRA_IMPORT_PATH)?.takeIf { it.isNotBlank() }?.let { path ->
+            if (svc != null) importFromPath(path) else pendingImportPath = path
+        }
+        intent.getStringExtra(EXTRA_RUN_COMMAND)?.takeIf { it.isNotBlank() }?.let { cmd ->
+            commandInput?.setText(cmd)
+            if (svc != null) submitCommand() else pendingCommand = cmd
+        }
+        intent.getStringExtra(EXTRA_EXPORT_PATH)?.takeIf { it.isNotBlank() }?.let { p ->
+            if (svc != null) exportToPath(p) else pendingExportPath = p
+        }
     }
 
     override fun onDestroy() {
@@ -187,6 +259,29 @@ class ReviewActivity : Activity() {
         })
         root.addView(actions)
 
+        // 自然语言改翻译：一行输入 + 执行。写成输入框而不是按钮矩阵，是因为真正难表达的是
+        // "这句在这里该译成突刺"这种带上下文的说法，控件列表永远枚举不完。
+        val cmdRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutParams = matchWrap()
+        }
+        commandInput = EditText(this).apply {
+            hint = getString(R.string.cmd_hint)
+            textSize = 13f
+            isSingleLine = true
+            imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_DONE
+            setOnEditorActionListener { _, _, _ -> submitCommand(); true }
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        cmdRow.addView(commandInput)
+        cmdRow.addView(Button(this).apply {
+            text = getString(R.string.action_cmd)
+            isEnabled = false
+            cmdButton = this
+            setOnClickListener { submitCommand() }
+        })
+        root.addView(cmdRow)
+
         emptyView = TextView(this).apply {
             text = getString(R.string.no_game)
             setPadding(dp(8), dp(24), dp(8), dp(24))
@@ -200,8 +295,46 @@ class ReviewActivity : Activity() {
             dividerHeight = dp(1)
         }
         root.addView(listView)
-        listView.setOnItemClickListener { _, _, position, _ -> editRow(rows[position]) }
+        listView.setOnItemClickListener { _, _, position, _ ->
+            selectedSource = rows[position].source
+            editRow(rows[position])
+        }
+        listView.setOnItemLongClickListener { _, _, position, _ ->
+            selectedSource = rows[position].source
+            toastMsg(getString(R.string.toast_selected, rows[position].source))
+            true
+        }
         return root
+    }
+
+    /**
+     * 指令一律走 Binder 交给服务执行：闸门、词表、回刷都在服务里，
+     * 界面自己算一份就会和模拟器查到的结果分叉。
+     */
+    private fun submitCommand() {
+        val s = svc ?: return toast(R.string.toast_no_service)
+        val input = commandInput?.text?.toString()?.trim().orEmpty()
+        if (input.isEmpty()) return toast(R.string.toast_cmd_empty)
+        val g = currentGame() ?: return toast(R.string.no_game)
+        cmdButton?.isEnabled = false
+        thread(name = "ltu-cmd") {
+            val outcome = runCatching { s.runCommand(g.platform, g.gameId, input, selectedSource) }
+            runOnUiThread {
+                cmdButton?.isEnabled = svc != null
+                val text = outcome.getOrNull()
+                if (text.isNullOrBlank()) {
+                    toastMsg(getString(R.string.toast_cmd_failed, outcome.exceptionOrNull()?.message ?: "?"))
+                } else {
+                    android.app.AlertDialog.Builder(this)
+                        .setTitle(R.string.cmd_result)
+                        .setMessage(text)
+                        .setPositiveButton(android.R.string.ok) { d, _ -> d.dismiss() }
+                        .show()
+                    reloadGames()
+                    reloadRows()
+                }
+            }
+        }
     }
 
     private fun matchWrap() = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
@@ -441,6 +574,12 @@ class ReviewActivity : Activity() {
 
         /** 仅 debug 构建识别：adb 驱动的语料包导入路径。 */
         const val EXTRA_IMPORT_PATH = "com.langtou.extra.IMPORT_PATH"
+
+        /** adb 驱动的指令入口，同样只在 debuggable 构建里生效。 */
+        const val EXTRA_RUN_COMMAND = "com.langtou.extra.RUN_COMMAND"
+
+        /** 导出到指定路径（应用可读目录），供 adb 拉回 PC 对账。 */
+        const val EXTRA_EXPORT_PATH = "com.langtou.extra.EXPORT_PATH"
 
         // 列表行内 TextView 的固定 id，避免每次 getView 都新建视图。
         private const val TAG_SRC = 0x4c540001

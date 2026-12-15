@@ -22,7 +22,14 @@ class Policy(
     rawRewrite: List<Pair<String, String>>,
 ) {
 
-    private val fold: Map<Char, String> = rawFold
+    /**
+     * 折叠表：只接受单字符目标。
+     *
+     * 模拟器的折叠加载器本来就要求 `parts[1].length == 1`（真包里 `吧→''` 那 6 条在那边一直是死条目），
+     * 而这里若容忍多字符目标，它就成了"藏在字形层里的整词规则"——既绕开词规则的自指校验，
+     * 又让两端算出的字形不是同一套。真包里就混过一条 `构→構造`。
+     */
+    private val fold: Map<Char, String> = rawFold.filterValues { it.length == 1 }
 
     private val rewrite: List<Pair<String, String>>
 
@@ -30,11 +37,16 @@ class Policy(
     var droppedRewrites = 0
         private set
 
+    /** 因目标不是单字符而被忽略的字形规则数（这类条目本该写成整词规则）。 */
+    var ignoredFolds = 0
+        private set
+
     /** 折叠后撞键而被忽略的条数（先到先得，不静默覆盖）。 */
     var collidedRewrites = 0
         private set
 
     init {
+        ignoredFolds = rawFold.size - fold.size
         val kept = LinkedHashMap<String, String>(rawRewrite.size)
         var dropped = 0
         var collided = 0
@@ -46,6 +58,11 @@ class Policy(
             // 旧实现靠"跑两轮"补这个洞，代价是第二轮会把上一轮刚写进去的定译再切一次。
             val key = foldOne(from)
             if (key.isEmpty() || key == to) { dropped++; continue }
+            // 规则 2b：键被折叠缩短后若仍是目标词的子串，该规则会**套在自己产物上**。
+            // 真机事故：折叠表里有 `吧→''`（删字），于是 `吧台→櫃台` 的键折叠成 `台`，
+            // 变成 `台→櫃台`；每次回刷都在句子里多写一个「櫃」（櫃柜台→櫃櫃櫃台→…无界增长）。
+            // 这类键不是"错"的规则，而是被删字折叠**改变语义**的规则，只能整条丢弃。
+            if (key in to) { dropped++; continue }
             if (kept.containsKey(key)) { collided++; continue }
             kept[key] = to
         }
@@ -55,8 +72,11 @@ class Policy(
         rewrite = kept.entries.sortedByDescending { it.key.length }.map { it.key to it.value }
     }
 
-    private fun foldOne(s: String): String {
-        if (s.isEmpty() || fold.isEmpty()) return s
+    /** 供指令层解释"为什么我写的字被改了"：只看字形表，不含词表。 */
+    fun rewrites(c: Char): Boolean = fold.containsKey(c) && fold[c] != c.toString()
+    fun folded(c: Char): String = fold[c] ?: c.toString()
+
+    private fun foldOne(s: String): String {        if (s.isEmpty() || fold.isEmpty()) return s
         val sb = StringBuilder(s.length)
         for (c in s) {
             val m = fold[c]
