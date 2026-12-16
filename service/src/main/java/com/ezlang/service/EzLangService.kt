@@ -73,8 +73,10 @@ class EzLangService : Service() {
     override fun onCreate() {
         super.onCreate()
         corpus = Corpus(applicationContext)
+        // 外部目录 models/ 里放了 gguf 就挂上本地 llama.cpp 后端；没放则保持 NullBackend，只查语料。
+        LlamaBackend.discover(java.io.File(getExternalFilesDir(null) ?: filesDir, "models"))?.let { hub.install(it) }
         ensureChannel()
-        Log.i(TAG, "EzLang up; backend=${hub.active.id}")
+        Log.i(TAG, "EzLang up; backend=${hub.active.id} ready=${hub.ready}")
     }
 
     override fun onBind(intent: Intent?): android.os.IBinder = Stub()

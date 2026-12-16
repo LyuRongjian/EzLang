@@ -196,6 +196,24 @@ class Corpus(context: Context) : SQLiteOpenHelper(context.applicationContext, DA
         )
     }
 
+    /** 把一条已有译文退回待翻：清空结果、重置为 model/pending。返回是否命中。 */
+    fun requeue(platform: String, gameId: String, source: String): Boolean {
+        val n = writableDatabase.update(
+            "unit",
+            ContentValues().apply {
+                putNull("final")
+                put("origin", TranslationResult.ORIGIN_MODEL)
+                put("status", TranslationResult.PENDING)
+                put("missing", "")
+                put("quality", TranslationResult.QUALITY_UNKNOWN)
+                put("updated", System.currentTimeMillis())
+            },
+            "platform=? AND game_id=? AND src_hash=?",
+            arrayOf(platform, gameId, digest(source)),
+        )
+        return n > 0
+    }
+
     /** 入队：只保证「见过这条原文」，不覆盖已有结果。返回新增条数。 */
     fun stage(platform: String, gameId: String, sources: List<String>): Int {
         if (sources.isEmpty()) return 0

@@ -279,8 +279,9 @@ class CommandRunner(
 
     private fun requeue(p: String, g: String, op: Command.Op.Requeue): String {
         val src = op.source ?: return "没指定要重译哪句：先点一行，再说「重译」"
-        if (corpus.lookup(p, g, src) == null) return "语料里没有这句：$src"
-        corpus.setManual(p, g, src, null)
+        // 之前用 setManual(null) 删人工定稿行，结果整条语料直接消失（总数 4110→4109）。
+        // 退回待翻的正确形态是：原行保留、结果清空、status=PENDING，再走模型重译。
+        if (!corpus.requeue(p, g, src)) return "语料里没有这句：$src"
         invalidate(p, g)
         return "已把「$src」退回待重译" +
             if (!engineReady()) "。当前没有可用模型后端：要么由 PC 跑完再导包，要么接入端上后端。" else "，后端跑完会自动补上。"
